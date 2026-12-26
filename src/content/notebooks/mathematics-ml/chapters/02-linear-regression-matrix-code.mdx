@@ -1,0 +1,131 @@
+---
+title: Matrix Formulation & OLS in Code
+description: Extending linear regression to multiple features using matrices, the Normal Equations, geometric intuition, R², and a clean NumPy implementation.
+order: 2
+readingTime: 10
+---
+
+import CodeExample from '../../../../components/CodeExample.astro';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Why Use Matrices?
+
+In [Chapter 1: Linear Regression](/MeerKat-Notes/notebooks/mathematics-ml/01-linear-regression), we solved for $b_0$ and $b_1$ using scalar sums for a **single** feature $x$. In real-world problems, however, we usually have dozens or hundreds of features (e.g., house size, bedrooms, location, age).
+
+Writing separate summation equations for every weight $b_1, b_2, \dots, b_d$ would be messy and slow. **Matrix notation** lets us write all $m$ predictions and solve for all $d+1$ parameters in a single compact formula, and execute it blazingly fast in NumPy!
+
+---
+
+## 2. Vectorising the Problem
+
+For $m$ observations and $d$ features, we stack our data into a **design matrix** $\mathbf{X}$, a **target vector** $\mathbf{y}$, and a **parameter vector** $\boldsymbol{\beta}$. Notice that we prepend a column of `1`s to $\mathbf{X}$ so the intercept $b_0$ is handled automatically:
+
+$$\mathbf{X} = \begin{bmatrix} 1 & x_1^{(1)} & \cdots & x_d^{(1)} \\ 1 & x_1^{(2)} & \cdots & x_d^{(2)} \\ \vdots & \vdots & \ddots & \vdots \\ 1 & x_1^{(m)} & \cdots & x_d^{(m)} \end{bmatrix} \in \mathbb{R}^{m \times (d+1)}, \quad \mathbf{y} = \begin{bmatrix} y^{(1)} \\ y^{(2)} \\ \vdots \\ y^{(m)} \end{bmatrix} \in \mathbb{R}^{m}, \quad \boldsymbol{\beta} = \begin{bmatrix} b_0 \\ b_1 \\ \vdots \\ b_d \end{bmatrix} \in \mathbb{R}^{d+1}$$
+
+With this setup, predicting for **all $m$ samples at once** is just one matrix-vector product:
+
+$$\hat{\mathbf{y}} = \mathbf{X}\boldsymbol{\beta}$$
+
+And the MSE cost function becomes the squared length of the residual vector $\mathbf{y} - \mathbf{X}\boldsymbol{\beta}$:
+
+$$J(\boldsymbol{\beta}) = \frac{1}{2m} \|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|^2$$
+
+---
+
+## 3. The Normal Equations & Closed-Form Solution
+
+Just as we set the derivatives to zero in Chapter 1, we set the gradient with respect to the vector $\boldsymbol{\beta}$ to zero ($\nabla_{\boldsymbol{\beta}} J = \mathbf{0}$). This gives the **Normal Equations**:
+
+$$\mathbf{X}^\top \mathbf{X}\ \boldsymbol{\beta}^* = \mathbf{X}^\top \mathbf{y}$$
+
+If the square matrix $\mathbf{X}^\top \mathbf{X}$ is **invertible**, we can multiply both sides by $(\mathbf{X}^\top \mathbf{X})^{-1}$ to get the closed-form OLS solution for any number of features:
+
+$$\boxed{\boldsymbol{\beta}^* = \left(\mathbf{X}^\top \mathbf{X}\right)^{-1} \mathbf{X}^\top \mathbf{y}}$$
+
+> **When is $\mathbf{X}^\top \mathbf{X}$ invertible?**
+> It is invertible if and only if $\mathbf{X}$ has **full column rank**, meaning no feature is an exact linear combination of other features (e.g., having both `temperature_C` and `temperature_F` in the same table). If features are perfectly redundant, the matrix is singular and has no unique inverse.
+
+> **Computational cost:** Inverting $(\mathbf{X}^\top\mathbf{X}) \in \mathbb{R}^{(d+1)\times(d+1)}$ takes $O(d^3)$ time. That's instant for $d = 50$ features, but too slow when $d > 10{,}000$, which is why we'll learn **Gradient Descent** in Chapter 3!
+
+---
+
+## 4. Geometric Intuition & $R^2$ Score
+
+### 4.1 Projection Geometry
+
+What does $\hat{\mathbf{y}} = \mathbf{X}\boldsymbol{\beta}^*$ mean geometrically?
+
+Every prediction $\mathbf{X}\boldsymbol{\beta}$ is a weighted combination of the columns of $\mathbf{X}$ (the column space $\operatorname{col}(\mathbf{X})$). Minimising $\|\mathbf{y} - \mathbf{X}\boldsymbol{\beta}\|^2$ finds the point $\hat{\mathbf{y}}$ inside $\operatorname{col}(\mathbf{X})$ that is **closest** to the true target vector $\mathbf{y}$, its **orthogonal projection**.
+
+Because it is the closest point, the residual vector $\hat{\mathbf{e}} = \mathbf{y} - \hat{\mathbf{y}}$ meets $\operatorname{col}(\mathbf{X})$ at a $90^\circ$ right angle ($\mathbf{X}^\top \hat{\mathbf{e}} = \mathbf{0}$). One neat consequence of the leading column of `1`s is that OLS residuals always sum to zero: $\sum e^{(i)} = 0$.
+
+### 4.2 Measuring Fit Quality: $R^2$
+
+To judge how well our line fits the data, we compare its residual error against a naive baseline that always predicts the mean $\bar{y}$:
+
+$$\boxed{R^2 = 1 - \frac{SS_{\text{res}}}{SS_{\text{tot}}} = 1 - \frac{\sum (y^{(i)} - \hat{y}^{(i)})^2}{\sum (y^{(i)} - \bar{y})^2}}$$
+
+| $R^2$ value | Meaning |
+|---|---|
+| **$1.0$** | Perfect fit: model explains 100% of the variation in $y$ |
+| **$0.85$** | Strong fit: model explains 85% of the variation in $y$ |
+| **$0.0$** | No better than always predicting the average $\bar{y}$ |
+
+> **Watch out:** Adding more features can artificially inflate $R^2$ even if those features are useless noise. **Adjusted $R^2$** penalises extra features that don't genuinely help.
+
+---
+
+## 5. Python Implementation from Scratch
+
+Notice how in NumPy we use `np.linalg.solve(A, b)` instead of `np.linalg.inv(A) @ b`, it solves the Normal Equations directly and is both faster and more numerically accurate.
+
+<CodeExample title="linear_regression_ols.py" language="python">
+
+```python
+import numpy as np
+
+class OLSLinearRegression:
+    """Multiple Linear Regression solved via the Normal Equations."""
+    def __init__(self):
+        self.bias = 0.0
+        self.weights = None
+
+    def fit(self, X: np.ndarray, y: np.ndarray):
+        # Prepend a column of 1s to absorb the intercept b_0
+        X_aug = np.column_stack([np.ones(len(X)), X])
+
+        # Solve (X^T X) beta = X^T y directly
+        beta = np.linalg.solve(X_aug.T @ X_aug, X_aug.T @ y)
+
+        self.bias = beta[0]
+        self.weights = beta[1:]
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return X @ self.weights + self.bias
+
+    def r_squared(self, X: np.ndarray, y: np.ndarray) -> float:
+        y_hat = self.predict(X)
+        ss_res = np.sum((y - y_hat) ** 2)
+        ss_tot = np.sum((y - np.mean(y)) ** 2)
+        return 1.0 - (ss_res / ss_tot)
+
+
+# --- Quick Example ---
+if __name__ == "__main__":
+    # Features: [House Size (1000 sqft), Bedrooms]
+    X = np.array([[1.2, 2], [1.8, 3], [2.4, 3], [3.0, 4], [3.6, 5]])
+    y = np.array([210, 310, 390, 490, 580])  # Price ($k)
+
+    model = OLSLinearRegression().fit(X, y)
+    print(f"Intercept: {model.bias:.2f}, Weights: {model.weights}")
+    print(f"R^2 Score: {model.r_squared(X, y):.4f}")
+```
+
+</CodeExample>
+
+---
+
+## 6. Checkpoint Exercises
+
+<ChapterQuiz chapter={2} client:visible />

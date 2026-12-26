@@ -8,7 +8,13 @@
   "tags": [],
   "chapters": [
     "01-linear-regression",
-    "02-ridge-lasso",
-    "03-logistic-regression"
+    "02-linear-regression-matrix-code",
+    "03-gradient-descent",
+    "04-ridge-regression",
+    "05-lasso-regression",
+    "06-ridge-vs-lasso-vs-ols",
+    "07-bias-variance-tradeoff",
+    "08-logistic-regression-intro",
+    "09-logistic-regression-training"
   ]
 }

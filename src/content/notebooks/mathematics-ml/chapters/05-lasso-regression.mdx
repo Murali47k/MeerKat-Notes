@@ -1,0 +1,133 @@
+---
+title: Lasso Regression (L1 Regularisation)
+description: Automatic feature selection with L1 regularisation, why Lasso produces exact zeros, Coordinate Descent with soft-thresholding, and NumPy code.
+order: 5
+readingTime: 10
+---
+
+import CodeExample from '../../../../components/CodeExample.astro';
+import FunFact from '../../../../components/FunFact.astro';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Motivation: Beyond Shrinkage to Feature Selection
+
+In [Chapter 4: Ridge Regression](/MeerKat-Notes/notebooks/mathematics-ml/04-ridge-regression), we saw how an $L_2$ penalty shrinks weights toward zero, but it almost never sets any weight to **exactly zero**. Even if a dataset has 100 useless noise features, Ridge keeps all 100 in the model with tiny non-zero weights.
+
+What if we want a **sparse, interpretable model** that automatically discards irrelevant features? That is exactly what **Lasso** (**L**east **A**bsolute **S**hrinkage and **S**election **O**perator) does.
+
+---
+
+## 2. The Lasso ($L_1$) Cost Function
+
+Instead of squaring the weights, Lasso penalises the sum of their **absolute values** ($L_1$ norm):
+
+$$J_{\text{Lasso}}(\mathbf{w}, b) = \frac{1}{2m} \sum_{i=1}^{m} \left( \mathbf{w}^\top \mathbf{x}^{(i)} + b - y^{(i)} \right)^2 + \lambda \sum_{j=1}^{d} |w_j|$$
+
+Where $\lambda \ge 0$ controls how aggressively features are pruned:
+- **Small $\lambda$:** Most features stay active with slightly shrunk weights.
+- **Large $\lambda$:** Unimportant feature weights drop to **identically $0$**, leaving only the strongest predictors.
+
+> **Just like Ridge:** Always **standardise features** before fitting Lasso, and **never regularise the intercept** $b_0$.
+
+---
+
+## 3. Why Does Lasso Produce Exact Zeros?
+
+Think about the geometry of the penalty in 2D ($w_1, w_2$):
+- **Ridge ($w_1^2 + w_2^2 \le t$)** constrains weights inside a smooth **circle**. When the elliptical MSE contours touch a smooth circle, the contact point almost always has both $w_1 \ne 0$ and $w_2 \ne 0$.
+- **Lasso ($|w_1| + |w_2| \le t$)** constrains weights inside a **diamond** with sharp corners sitting directly on the axes ($w_1 = 0$ or $w_2 = 0$). MSE contours are much more likely to hit one of those sharp corners first, forcing that weight to **exact zero**!
+
+---
+
+## 4. Solving Lasso: Coordinate Descent & Soft-Thresholding
+
+Because $|w_j|$ has a sharp V-shaped corner at $w_j = 0$, it is not differentiable at zero, so there is **no closed-form matrix formula** like Ridge. Instead, we solve Lasso iteratively using **Coordinate Descent**:
+
+1. Hold all weights fixed except one weight $w_j$.
+2. Compute $\rho_j$, how strongly feature $j$ correlates with the remaining residual error.
+3. Apply the **soft-thresholding** rule:
+   - If $|\rho_j| \le \text{threshold}$, set $w_j = 0$ (too weak, prune it!).
+   - Otherwise, shrink $\rho_j$ toward zero by the threshold and update $w_j$.
+4. Repeat across all features $j = 1, \dots, d$ until weights stop changing.
+
+---
+
+<FunFact title="Fun Fact: Elastic Net">
+
+What if you can't decide between Ridge and Lasso? In 2005, Zou & Hastie created **Elastic Net**, which blends both penalties together:
+
+$$J_{\text{ElasticNet}}(\mathbf{w}) = \text{MSE} + \lambda \left[ \alpha \|\mathbf{w}\|_1 + \frac{1 - \alpha}{2} \|\mathbf{w}\|_2^2 \right]$$
+
+When features are strongly correlated, Lasso arbitrarily picks just one feature and discards the rest. Elastic Net's $L_2$ term groups correlated features together so they are selected as a team, while the $L_1$ term still ensures sparsity!
+
+</FunFact>
+
+---
+
+## 5. Python Implementation from Scratch
+
+<CodeExample title="lasso_regression.py" language="python">
+
+```python
+import numpy as np
+
+class LassoRegression:
+    """Lasso (L1) Regression using Coordinate Descent."""
+    def __init__(self, alpha: float = 1.0, max_iter: int = 1000, tol: float = 1e-4):
+        self.alpha = float(alpha)
+        self.max_iter = max_iter
+        self.tol = tol
+        self.weights = None
+        self.bias = 0.0
+
+    @staticmethod
+    def _soft_threshold(rho: float, lam: float) -> float:
+        """Shrink rho toward 0 by lam, or clip to 0 if within [-lam, lam]."""
+        if rho > lam:
+            return rho - lam
+        elif rho < -lam:
+            return rho + lam
+        return 0.0
+
+    def fit(self, X: np.ndarray, y: np.ndarray):
+        n_samples, n_features = X.shape
+        y_mean = np.mean(y)
+        y_centered = y - y_mean
+
+        # Standardise features
+        self.x_mean = np.mean(X, axis=0)
+        self.x_std = np.std(X, axis=0)
+        self.x_std[self.x_std == 0] = 1.0
+        X_scaled = (X - self.x_mean) / self.x_std
+
+        w = np.zeros(n_features)
+        col_norms = np.sum(X_scaled ** 2, axis=0)
+
+        for _ in range(self.max_iter):
+            w_old = w.copy()
+            for j in range(n_features):
+                # Residual excluding feature j
+                pred_no_j = X_scaled @ w - X_scaled[:, j] * w[j]
+                r_j = y_centered - pred_no_j
+                rho_j = np.dot(X_scaled[:, j], r_j)
+
+                w[j] = self._soft_threshold(rho_j, self.alpha * n_samples) / col_norms[j]
+
+            if np.max(np.abs(w - w_old)) < self.tol:
+                break
+
+        self.weights = w / self.x_std
+        self.bias = y_mean - np.sum(self.weights * self.x_mean)
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return X @ self.weights + self.bias
+```
+
+</CodeExample>
+
+---
+
+## 6. Checkpoint Exercises
+
+<ChapterQuiz chapter={5} client:visible />

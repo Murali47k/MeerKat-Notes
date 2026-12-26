@@ -1,0 +1,59 @@
+---
+title: Bias–Variance Tradeoff
+description: Exploring underfitting, overfitting, and the Bias–Variance error decomposition with an interactive simulation and regularisation intuition.
+order: 7
+readingTime: 10
+---
+
+import BiasVariancePlot from '../../../../components/notebooks/mathematics-ml/07-bias-variance/BiasVariancePlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. The Three Sources of Prediction Error
+
+Whenever we train a machine learning model on a finite noisy dataset and test it on unseen data, our expected squared test error breaks down into three distinct pieces:
+
+$$\text{Expected Test Error} = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise } (\sigma^2)$$
+
+In plain English:
+- **Bias (Underfitting):** How far off the model's *average* prediction is from the true pattern because the model is too simple (e.g., fitting a straight line to a sine wave).
+- **Variance (Overfitting):** How much the model's predictions *wobble* if you retrain it on a slightly different random sample of data, because the model is too flexible and memorises random noise.
+- **Irreducible Noise ($\sigma^2$):** Built-in randomness in the data itself that **no** model can ever eliminate.
+
+---
+
+## 2. Interactive Explorer: Watching Bias & Variance Move
+
+Use the **Model Complexity (Polynomial Degree)** slider below to see how 10 different random training samples behave:
+- At **Degree 1–2**, all 10 fits look nearly identical (low variance), but they miss the curve badly (high bias).
+- Around **Degree 3**, the average fit tracks the true sine wave closely without wobbling wildly, the **sweet spot**.
+- At **Degree 7–9**, each individual fit chases random sample noise, causing the 10 curves to spray apart (exploding variance!).
+
+<BiasVariancePlot client:visible />
+
+---
+
+## 3. Navigating the Tradeoff with Regularisation ($\lambda$)
+
+In Chapters 4–6, we used regularisation strength $\lambda$ to control model flexibility instead of changing polynomial degree directly:
+
+<div class="my-6 flex flex-col items-center">
+  <img 
+    src="/MeerKat-Notes/images/notebooks/mathematics-ml/02-ridge-lasso/bias_variance_tradeoff.png" 
+    alt="Bias-Variance Tradeoff in Regularised Regression" 
+    class="rounded-xl border border-slate-200 shadow-xs max-w-full h-auto"
+  />
+  <p class="text-xs text-slate-500 mt-2 text-center">
+    Figure: Expected prediction error decomposition across regularisation strength &lambda;.
+  </p>
+</div>
+
+- **At $\lambda = 0$ (OLS):** Bias is low, but variance is high because weights are completely unconstrained.
+- **As $\lambda$ increases:** Weights shrink toward zero. This introduces a small amount of bias, while variance drops dramatically.
+- **At the sweet spot $\lambda^*$:** The drop in variance outweighs the small rise in bias, giving the **lowest test error**.
+- **As $\lambda \to \infty$:** Weights collapse to zero ($\hat{y} = \bar{y}$), resulting in high bias and zero variance (underfitting).
+
+---
+
+## 4. Checkpoint Exercises
+
+<ChapterQuiz chapter={7} client:visible />

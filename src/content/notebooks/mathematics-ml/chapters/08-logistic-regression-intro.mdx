@@ -1,0 +1,89 @@
+---
+title: "Logistic Regression: Intuition & Sigmoid"
+description: Why linear regression fails for classification, interactive loan approval simulation, odds and logit, the sigmoid curve, and linear decision boundaries.
+order: 8
+readingTime: 12
+---
+
+import LogisticVsLinearPlot from '../../../../components/notebooks/mathematics-ml/03-logistic-regression/LogisticVsLinearPlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Motivation: Why Linear Regression Fails for Classification
+
+So far we have predicted **continuous** numbers $y \in \mathbb{R}$ (like house prices). Many real-world tasks, however, ask **yes-or-no questions** (**Binary Classification**), where $y \in \{0, 1\}$:
+- Will a bank approve this loan? (`1 = Approved`, `0 = Rejected`)
+- Is an email spam or not? (`1 = Spam`, `0 = Ham`)
+
+If we naively fit a straight line $\hat{y} = \mathbf{w}^\top \mathbf{x} + b$ to `0` and `1` labels, two fatal flaws appear:
+1. **Unbounded Predictions:** A line shoots past $[0, 1]$, predicting meaningless "probabilities" like $-0.35$ or $1.45$.
+2. **Extreme Sensitivity to Outliers:** Adding one ultra-wealthy loan applicant ($y = 1$) gives a huge squared error, dragging the regression line rightward and wrongly rejecting legitimate middle-income applicants.
+
+---
+
+## 2. Interactive Comparison: Linear vs Logistic Regression
+
+Experiment with the loan approval simulator below. Toggle the high-income outlier (`+145k`) and notice how the orange OLS line shifts violently, while the blue Logistic curve stays calm and anchored:
+
+<LogisticVsLinearPlot client:visible />
+
+---
+
+## 3. From Probability to Odds to Logit
+
+We want a smooth function that maps any real score $z = \mathbf{w}^\top \mathbf{x} + b \in (-\infty, +\infty)$ into a valid probability $p \in (0, 1)$. We get there in three simple steps:
+
+1. **Probability ($p$):** Lives in $(0, 1)$. For example, $p = 0.8$ means an $80\%$ chance of approval.
+2. **Odds:** The ratio of success to failure:
+   $$\text{Odds} = \frac{p}{1 - p}$$
+   - If $p = 0.5$, $\text{Odds} = \frac{0.5}{0.5} = 1$ (1 to 1).
+   - If $p = 0.8$, $\text{Odds} = \frac{0.8}{0.2} = 4$ (4 to 1 in favor).
+   Odds span $[0, \infty)$.
+3. **Logit (Log-Odds):** Taking the natural log stretches $[0, \infty)$ across the entire real line $(-\infty, +\infty)$:
+   $$\text{logit}(p) = \ln\left(\frac{p}{1 - p}\right) = \mathbf{w}^\top \mathbf{x} + b = z$$
+
+> **Core Idea:** Logistic regression assumes the **log-odds** of the positive class are a linear function of the input features!
+
+---
+
+## 4. The Logistic Sigmoid Curve
+
+Solving $\ln\left(\frac{p}{1 - p}\right) = z$ for $p$ gives the **Logistic Sigmoid Function**:
+
+$$\boxed{p = \sigma(z) = \frac{1}{1 + e^{-z}}}$$
+
+<div class="my-6 flex flex-col items-center">
+  <img 
+    src="/MeerKat-Notes/images/notebooks/mathematics-ml/03-logistic-regression/sigmoid_curve.png" 
+    alt="Logistic Sigmoid Function Curve" 
+    class="rounded-xl border border-slate-200 shadow-xs max-w-full h-auto"
+  />
+  <p class="text-xs text-slate-500 mt-2 text-center">
+    Figure: The S-shaped sigmoid curve squashes any real score $z \in (-\infty, +\infty)$ into a probability $p \in (0, 1)$.
+  </p>
+</div>
+
+### Key Properties of Sigmoid
+- **Bounded:** Always strictly between $0$ and $1$.
+- **Midpoint:** $\sigma(0) = 0.5$ (where $\mathbf{w}^\top \mathbf{x} + b = 0$).
+- **Symmetry:** $\sigma(-z) = 1 - \sigma(z)$.
+
+---
+
+## 5. The Decision Boundary
+
+To turn a probability $p = \sigma(\mathbf{w}^\top \mathbf{x} + b)$ into a discrete class (`0` or `1`), we pick a threshold $\tau$ (usually $\tau = 0.5$):
+
+$$\hat{y} = \begin{cases} 1 & \text{if } \sigma(\mathbf{w}^\top \mathbf{x} + b) \ge 0.5 \\ 0 & \text{otherwise} \end{cases}$$
+
+Since $\sigma(z) \ge 0.5$ whenever $z \ge 0$, the boundary separating the two classes is simply:
+
+$$\mathbf{w}^\top \mathbf{x} + b = 0$$
+
+> **Why is Logistic Regression still called a "linear classifier"?**
+> Even though the sigmoid curve is S-shaped, the boundary where $p = 0.5$ in feature space is a **flat line (or hyperplane)**!
+
+---
+
+## 6. Checkpoint Exercises
+
+<ChapterQuiz chapter={8} client:visible />

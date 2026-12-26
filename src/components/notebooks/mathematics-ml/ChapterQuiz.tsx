@@ -1,0 +1,613 @@
+import React from 'react';
+import CheckpointMCQ, { type MCQQuestion } from '../CheckpointMCQ';
+
+const QUIZZES: Record<number, MCQQuestion[]> = {
+  1: [
+    {
+      id: 1,
+      q: 'What makes a linear regression model "linear"?',
+      options: [
+        'It can only fit straight lines in raw feature space',
+        'It is linear in its parameters (weights), even if features are transformed',
+        'The target variable y must always be positive',
+        'It uses a step function to make predictions',
+      ],
+      correct: 1,
+      explanation:
+        'A model is linear in its parameters if the prediction is a weighted sum of features (or transformed features like x²).',
+    },
+    {
+      id: 2,
+      q: 'Why do we include the factor 1/2 in the MSE cost function J(b₀, b₁) = (1/2m) Σ(ŷⁱ − yⁱ)²?',
+      options: [
+        'It halves the final predictions',
+        'It prevents overfitting on small datasets',
+        'It cancels the factor of 2 when differentiating, without changing the minimum',
+        'It converts MSE into R²',
+      ],
+      correct: 2,
+      explanation:
+        'Multiplying a cost function by a positive constant (1/2) does not shift where its minimum occurs, and it cancels the 2 from the power rule.',
+    },
+    {
+      id: 3,
+      q: 'In simple linear regression, the OLS optimal slope b₁* equals:',
+      options: [
+        'Var(x) / Cov(x, y)',
+        'Cov(x, y) / Var(x)',
+        'ȳ − b₀x̄',
+        'Σ(yⁱ − ŷⁱ)',
+      ],
+      correct: 1,
+      explanation:
+        'Setting partial derivatives to zero gives b₁* = Cov(x, y) / Var(x), measuring how much y changes per unit change in x.',
+    },
+    {
+      id: 4,
+      q: 'Which point is guaranteed to lie on the fitted OLS simple linear regression line?',
+      options: [
+        'The origin (0, 0)',
+        'The sample mean point (x̄, ȳ)',
+        'The point with the largest x value',
+        'The median of x and zero for y',
+      ],
+      correct: 1,
+      explanation:
+        'Because b₀* = ȳ − b₁*x̄, plugging x = x̄ gives ŷ = b₀* + b₁*x̄ = ȳ.',
+    },
+    {
+      id: 5,
+      q: 'If you multiply all input values x by 10 (e.g., converting cm to mm), what happens to the OLS slope b₁*?',
+      options: [
+        'It becomes 10 times larger',
+        'It becomes 10 times smaller (b₁* / 10)',
+        'It stays unchanged',
+        'It becomes 100 times smaller',
+      ],
+      correct: 1,
+      explanation:
+        'Cov(10x, y) = 10·Cov(x, y) and Var(10x) = 100·Var(x), so the new slope is b₁* / 10 while predictions remain identical.',
+    },
+  ],
+  2: [
+    {
+      id: 1,
+      q: 'Why do we prepend a column of 1s to the design matrix X in matrix notation?',
+      options: [
+        'To normalize the feature values to [0, 1]',
+        'To absorb the intercept b₀ into the single parameter vector β',
+        'To make X a square matrix',
+        'To remove outliers automatically',
+      ],
+      correct: 1,
+      explanation:
+        'With a leading column of 1s, Xβ computes b₀·1 + b₁x₁ + ... + b_d x_d in one clean matrix-vector product.',
+    },
+    {
+      id: 2,
+      q: 'Which condition guarantees a unique closed-form solution β* = (XᵀX)⁻¹Xᵀy?',
+      options: [
+        'XᵀX is invertible (X has full column rank)',
+        'The learning rate α is less than 0.01',
+        'All features are strictly positive',
+        'The dataset has fewer rows than columns (m < d)',
+      ],
+      correct: 0,
+      explanation:
+        '(XᵀX)⁻¹ exists if and only if XᵀX is invertible, meaning no feature is an exact linear combination of other features.',
+    },
+    {
+      id: 3,
+      q: 'Geometrically, what is the OLS prediction vector ŷ = Xβ*?',
+      options: [
+        'A vector perpendicular to y',
+        'The orthogonal projection of y onto the column space of X',
+        'The average of all rows of X',
+        'A unit vector pointing along the first feature',
+      ],
+      correct: 1,
+      explanation:
+        'Minimising ||y − Xβ||² finds the closest point to y in col(X), which is its orthogonal projection.',
+    },
+    {
+      id: 4,
+      q: 'If a regression model has R² = 0, what does that tell us?',
+      options: [
+        'The model fits every training point with zero error',
+        'The model performs no better than always predicting the mean ȳ',
+        'All features are perfectly correlated',
+        'The matrix XᵀX is singular',
+      ],
+      correct: 1,
+      explanation:
+        'R² = 1 − SS_res / SS_tot. When R² = 0, SS_res = SS_tot, meaning the model explains none of the variance beyond predicting ȳ.',
+    },
+    {
+      id: 5,
+      q: 'In Python/NumPy, why is np.linalg.solve(X.T @ X, X.T @ y) preferred over np.linalg.inv(X.T @ X) @ X.T @ y?',
+      options: [
+        'np.linalg.solve is more numerically stable and faster',
+        'np.linalg.inv only works on 2x2 matrices',
+        'np.linalg.solve automatically adds L1 regularisation',
+        'np.linalg.inv returns integers instead of floats',
+      ],
+      correct: 0,
+      explanation:
+        'Solving the linear system directly via Gaussian elimination / LU decomposition avoids explicitly inverting the matrix, improving numerical accuracy and speed.',
+    },
+  ],
+  3: [
+    {
+      id: 1,
+      q: 'When should we prefer Gradient Descent over the closed-form OLS Normal Equations?',
+      options: [
+        'When the number of features d is very large (e.g. d > 10,000) or data arrives in streams',
+        'When there is only 1 feature and 20 rows',
+        'When we want an exact analytical solution with zero hyperparameters',
+        'When the cost function has no derivatives',
+      ],
+      correct: 0,
+      explanation:
+        'OLS matrix inversion scales as O(d³), which becomes prohibitive for large d, whereas each gradient descent step scales linearly in d.',
+    },
+    {
+      id: 2,
+      q: 'In the update rule b_j := b_j − α · ∂J/∂b_j, what does the minus sign do?',
+      options: [
+        'It reverses the sign of the input data',
+        'It moves parameters in the direction of steepest descent (downhill) on the loss surface',
+        'It forces all weights to stay negative',
+        'It doubles the step size on each iteration',
+      ],
+      correct: 1,
+      explanation:
+        'The gradient ∂J/∂b_j points uphill (direction of steepest increase); subtracting it steps downhill toward the minimum.',
+    },
+    {
+      id: 3,
+      q: 'What happens if the learning rate α is set much too large?',
+      options: [
+        'The model converges in a single step',
+        'Updates overshoot the minimum, causing the loss to oscillate or diverge',
+        'The gradients automatically shrink to zero',
+        'MSE stops being a convex bowl',
+      ],
+      correct: 1,
+      explanation:
+        'A step that is too large jumps past the bottom of the bowl onto a higher slope on the opposite side, causing divergence.',
+    },
+    {
+      id: 4,
+      q: 'Which gradient descent variant computes the gradient on a small subset (e.g., 32 samples) per step?',
+      options: [
+        'Batch Gradient Descent',
+        'Stochastic Gradient Descent (SGD)',
+        'Mini-batch Gradient Descent',
+        'Closed-form OLS',
+      ],
+      correct: 2,
+      explanation:
+        'Mini-batch GD balances the stability of Batch GD with the speed and low memory cost of SGD.',
+    },
+    {
+      id: 5,
+      q: 'Why is the MSE cost surface friendly for Gradient Descent?',
+      options: [
+        'It is a convex bowl with a single global minimum and no local minima',
+        'It has thousands of local minima that give extra choices',
+        'Its gradient is constant everywhere',
+        'It does not depend on the learning rate',
+      ],
+      correct: 0,
+      explanation:
+        'Because MSE is convex, gradient descent with a well-chosen learning rate cannot get trapped in a false local minimum.',
+    },
+  ],
+  4: [
+    {
+      id: 1,
+      q: 'What problem does Ridge Regression (L2 regularisation) primarily fix in OLS?',
+      options: [
+        'Non-linear decision boundaries in classification',
+        'Explosive weight variance from multicollinearity and overfitting',
+        'Missing target labels in unsupervised learning',
+        'Slow inference time on a single feature',
+      ],
+      correct: 1,
+      explanation:
+        'When features are correlated or d is large, OLS weights can explode. Ridge adds an L2 penalty to shrink weights and stabilise the solution.',
+    },
+    {
+      id: 2,
+      q: 'Why should we NEVER regularise the intercept term b₀?',
+      options: [
+        'Because b₀ is always equal to zero',
+        'Penalising b₀ would make predictions depend on arbitrary vertical shifts in y',
+        'Because b₀ has no derivative',
+        'Because L2 penalty only works on integers',
+      ],
+      correct: 1,
+      explanation:
+        'The intercept simply shifts predictions up or down to match the mean of y; shrinking it toward zero introduces unnecessary bias.',
+    },
+    {
+      id: 3,
+      q: 'In Ridge Regression, what happens as the regularisation strength λ → ∞?',
+      options: [
+        'All weights shrink toward zero, and predictions approach the constant mean ȳ',
+        'All weights grow toward infinity',
+        'The model becomes identical to unregularised OLS',
+        'Exactly half of the weights become negative',
+      ],
+      correct: 0,
+      explanation:
+        'A huge penalty makes any non-zero weight too costly, forcing w → 0 and leaving only the unpenalised intercept (mean prediction).',
+    },
+    {
+      id: 4,
+      q: 'Why is (XᵀX + λI) always invertible for any λ > 0?',
+      options: [
+        'Adding λI adds λ to every diagonal/eigenvalue, preventing any zero eigenvalues',
+        'Adding λI deletes correlated columns from X',
+        'λI makes every entry of X equal to 1',
+        'It converts the matrix into a 1D vector',
+      ],
+      correct: 0,
+      explanation:
+        'Even if XᵀX has zero eigenvalues (from multicollinearity or d > m), shifting them by λ > 0 makes the matrix strictly positive definite and invertible.',
+    },
+    {
+      id: 5,
+      q: 'Why must features be standardised before applying Ridge Regression?',
+      options: [
+        'Otherwise features with smaller numeric scales get unfairly crushed by the penalty',
+        'Because Ridge cannot handle negative numbers',
+        'Standardisation turns Ridge into Lasso',
+        'Standardisation eliminates the need for λ',
+      ],
+      correct: 0,
+      explanation:
+        'Because Ridge penalises Σw_j² equally, a feature measured in small units (requiring a larger weight w_j) is penalised much more harshly unless scaled.',
+    },
+  ],
+  5: [
+    {
+      id: 1,
+      q: 'What penalty term does Lasso Regression add to the MSE loss?',
+      options: [
+        'The sum of squared weights: λ Σ w_j²',
+        'The sum of absolute weights (L1 norm): λ Σ |w_j|',
+        'The maximum weight: λ max|w_j|',
+        'The number of training samples: λm',
+      ],
+      correct: 1,
+      explanation:
+        'Lasso (Least Absolute Shrinkage and Selection Operator) uses the L1 penalty λ||w||₁ = λ Σ|w_j|.',
+    },
+    {
+      id: 2,
+      q: 'What is the signature property of Lasso compared to Ridge?',
+      options: [
+        'Lasso has a simple closed-form matrix inverse solution',
+        'Lasso drives unimportant feature weights to exactly zero (feature selection)',
+        'Lasso never shrinks any weights',
+        'Lasso works without any hyperparameter λ',
+      ],
+      correct: 1,
+      explanation:
+        'The L1 penalty produces sparse models by setting irrelevant coefficients to identically zero.',
+    },
+    {
+      id: 3,
+      q: 'Geometrically, why does Lasso produce exact zeros while Ridge usually does not?',
+      options: [
+        'The L1 constraint region is a diamond with sharp corners lying on the coordinate axes',
+        'The L1 constraint region is a smooth sphere',
+        'Lasso uses a steeper learning rate',
+        'Ridge only works in 1D',
+      ],
+      correct: 0,
+      explanation:
+        'MSE contour ellipses frequently hit the sharp corners of the L1 diamond, where one or more coordinates are exactly zero.',
+    },
+    {
+      id: 4,
+      q: 'What does the soft-thresholding step in Coordinate Descent do when a feature’s correlation score |ρ_j| ≤ λ?',
+      options: [
+        'Doubles the weight w_j',
+        'Sets the weight w_j to exactly 0',
+        'Leaves w_j unchanged',
+        'Halts the algorithm immediately',
+      ],
+      correct: 1,
+      explanation:
+        'Soft-thresholding clips small signals within [−λ, λ] directly to 0, creating sparsity.',
+    },
+    {
+      id: 5,
+      q: 'What does Elastic Net do when features are strongly correlated?',
+      options: [
+        'It combines L1 and L2 penalties so correlated features are grouped rather than arbitrarily dropping one',
+        'It removes the intercept from the model',
+        'It replaces gradient descent with OLS',
+        'It sets λ = 0 automatically',
+      ],
+      correct: 0,
+      explanation:
+        'Elastic Net blends L1 (sparsity) and L2 (grouping effect) to handle correlated predictors more gracefully than pure Lasso.',
+    },
+  ],
+  6: [
+    {
+      id: 1,
+      q: 'Which statement best summarises the difference between OLS, Ridge, and Lasso?',
+      options: [
+        'OLS has no penalty, Ridge shrinks weights smoothly (L2), and Lasso zeros out weights (L1)',
+        'OLS is for classification, Ridge is for clustering, and Lasso is for regression',
+        'All three always produce identical weights when λ > 0',
+        'Ridge performs feature selection while Lasso never sets weights to zero',
+      ],
+      correct: 0,
+      explanation:
+        'OLS minimises pure MSE; Ridge adds L2 shrinkage; Lasso adds L1 shrinkage that induces exact sparsity.',
+    },
+    {
+      id: 2,
+      q: 'When you have many correlated features and want to keep all of them with stable weights, which model is best?',
+      options: [
+        'Unregularised OLS',
+        'Ridge Regression',
+        'Lasso Regression',
+        'None of the above',
+      ],
+      correct: 1,
+      explanation:
+        'Ridge distributes weight smoothly across correlated features, whereas OLS has explosive variance and Lasso arbitrarily picks one.',
+    },
+    {
+      id: 3,
+      q: 'If you have 500 features but suspect only 10 actually matter and want an interpretable model, which should you choose?',
+      options: [
+        'OLS',
+        'Ridge Regression',
+        'Lasso Regression',
+        'OLS without an intercept',
+      ],
+      correct: 2,
+      explanation:
+        'Lasso’s L1 penalty performs automatic feature selection, zeroing out the 490 irrelevant features.',
+    },
+    {
+      id: 4,
+      q: 'How do Ridge and Lasso behave compared to OLS when a dataset has a high-leverage outlier?',
+      options: [
+        'Ridge and Lasso are more stable because the penalty resists large weight swings',
+        'OLS is the most resistant to outliers',
+        'All three shift identically',
+        'Ridge and Lasso ignore all non-outlier points',
+      ],
+      correct: 0,
+      explanation:
+        'Regularisation penalises large coefficients, preventing the fitted curve from swinging wildly to chase a single outlier.',
+    },
+    {
+      id: 5,
+      q: 'In high dimensions where features exceed samples (d > m), which methods can still produce a well-defined fit?',
+      options: [
+        'Only OLS',
+        'Ridge and Lasso',
+        'None: d > m is impossible for any linear model',
+        'Only OLS without standardisation',
+      ],
+      correct: 1,
+      explanation:
+        'OLS fails because XᵀX is singular when d > m, whereas Ridge (always invertible) and Lasso (selects ≤ m features) handle it cleanly.',
+    },
+  ],
+  7: [
+    {
+      id: 1,
+      q: 'What are the three components of expected test prediction error?',
+      options: [
+        'Training Error + Validation Error + Test Error',
+        'Bias² + Variance + Irreducible Noise',
+        'Slope + Intercept + Residual',
+        'Precision + Recall + F1',
+      ],
+      correct: 1,
+      explanation:
+        'Expected squared test error decomposes into Bias² (underfitting error), Variance (sensitivity to training sample), and σ² (irreducible noise).',
+    },
+    {
+      id: 2,
+      q: 'A model with high Bias and low Variance (e.g., fitting a straight line to a sine wave) is:',
+      options: [
+        'Overfitting',
+        'Underfitting',
+        'At the optimal sweet spot',
+        'Memorising noise',
+      ],
+      correct: 1,
+      explanation:
+        'A model that is too simple cannot capture the true pattern (high bias), though it barely changes across samples (low variance).',
+    },
+    {
+      id: 3,
+      q: 'As you increase polynomial degree from 1 to 9 on a small noisy dataset, what typically happens?',
+      options: [
+        'Bias decreases and Variance increases',
+        'Bias increases and Variance decreases',
+        'Both Bias and Variance drop to zero',
+        'Irreducible noise drops to zero',
+      ],
+      correct: 0,
+      explanation:
+        'More flexible models fit the true curve better (lower bias) but also chase random noise in each sample (higher variance).',
+    },
+    {
+      id: 4,
+      q: 'How does increasing the regularisation strength λ move a model along the bias-variance spectrum?',
+      options: [
+        'It decreases bias and increases variance',
+        'It increases bias slightly while reducing variance',
+        'It reduces irreducible noise σ²',
+        'It has no effect on bias or variance',
+      ],
+      correct: 1,
+      explanation:
+        'Regularisation constrains weights, trading a small amount of bias for a large drop in variance up to the sweet spot λ*.',
+    },
+    {
+      id: 5,
+      q: 'Why can Total Test Error never drop below the irreducible noise σ²?',
+      options: [
+        'Because σ² comes from random noise inherent in the data-generating process',
+        'Because gradient descent always stops early',
+        'Because R² is always less than 0.5',
+        'Because computers have floating-point rounding',
+      ],
+      correct: 0,
+      explanation:
+        'Irreducible noise is unpredictable randomness in y itself; no model can predict pure noise on unseen data.',
+    },
+  ],
+  8: [
+    {
+      id: 1,
+      q: 'Why is Ordinary Linear Regression unsuitable for binary classification (y ∈ {0, 1})?',
+      options: [
+        'Its predictions are unbounded (−∞, +∞) and extreme points violently shift the threshold',
+        'It can only output 0 or 1',
+        'It requires the sigmoid function',
+        'It cannot accept numerical features',
+      ],
+      correct: 0,
+      explanation:
+        'A straight line can predict probabilities below 0 or above 1, and distant correct points produce huge squared errors that distort the boundary.',
+    },
+    {
+      id: 2,
+      q: 'If an event has probability p = 0.8, what are its Odds = p / (1 − p)?',
+      options: [
+        '0.8',
+        '4',
+        '0.2',
+        '1.25',
+      ],
+      correct: 1,
+      explanation:
+        'Odds = 0.8 / (1 − 0.8) = 0.8 / 0.2 = 4 (4 to 1 in favor).',
+    },
+    {
+      id: 3,
+      q: 'What does Logistic Regression assume is a linear function of the input features x?',
+      options: [
+        'The probability p directly',
+        'The log-odds (logit): ln(p / (1 − p)) = wᵀx + b',
+        'The squared error',
+        'The sigmoid derivative',
+      ],
+      correct: 1,
+      explanation:
+        'The logit transforms (0, 1) to (−∞, +∞), allowing us to model log-odds linearly as z = wᵀx + b.',
+    },
+    {
+      id: 4,
+      q: 'What is the output of the sigmoid function σ(z) = 1 / (1 + e⁻ᶻ) at z = 0?',
+      options: [
+        '0',
+        '0.5',
+        '1',
+        'e',
+      ],
+      correct: 1,
+      explanation:
+        'σ(0) = 1 / (1 + e⁰) = 1 / (1 + 1) = 0.5, which corresponds to equal 1-to-1 odds.',
+    },
+    {
+      id: 5,
+      q: 'With threshold τ = 0.5, what is the shape of the Logistic Regression decision boundary wᵀx + b = 0 in feature space?',
+      options: [
+        'An S-shaped curve',
+        'A flat linear hyperplane (a line in 2D)',
+        'A circle',
+        'A parabola',
+      ],
+      correct: 1,
+      explanation:
+        'Even though sigmoid is non-linear, σ(wᵀx + b) ≥ 0.5 is equivalent to wᵀx + b ≥ 0, which is a linear hyperplane.',
+    },
+  ],
+  9: [
+    {
+      id: 1,
+      q: 'Why do we NOT use Mean Squared Error (MSE) to train Logistic Regression?',
+      options: [
+        'MSE with sigmoid is non-convex and suffers from flat plateaus with vanishing gradients',
+        'MSE is only defined for negative numbers',
+        'MSE cannot be differentiated',
+        'MSE always gives 100% accuracy',
+      ],
+      correct: 0,
+      explanation:
+        'Wrapping MSE around the saturating sigmoid creates flat regions where gradients nearly vanish, stalling gradient descent.',
+    },
+    {
+      id: 2,
+      q: 'In Binary Cross-Entropy loss, what happens if the true label is y = 1 and the model confidently predicts p = 0.001?',
+      options: [
+        'The loss −ln(p) is near zero',
+        'The loss −ln(p) becomes very large, producing a strong gradient to fix the mistake',
+        'The loss equals 0.5',
+        'The update stops immediately',
+      ],
+      correct: 1,
+      explanation:
+        '−ln(0.001) ≈ 6.91, heavily penalising confident wrong predictions and giving a steep gradient.',
+    },
+    {
+      id: 3,
+      q: 'Does Logistic Regression have a closed-form matrix solution like OLS?',
+      options: [
+        'Yes, w = (XᵀX)⁻¹Xᵀy',
+        'No, because the parameters sit inside the non-linear sigmoid, so we use iterative Gradient Descent',
+        'Yes, by taking the square root of XᵀX',
+        'Only when there are 2 features',
+      ],
+      correct: 1,
+      explanation:
+        'Setting the BCE gradient to zero yields a non-linear equation with no closed-form solution, so iterative optimisation is required.',
+    },
+    {
+      id: 4,
+      q: 'What happens to unregularised Logistic Regression if the training data is perfectly linearly separable?',
+      options: [
+        'The weights diverge toward infinity (||w|| → ∞) to push σ(z) toward exact 0 and 1',
+        'The model stops with all weights equal to 0',
+        'The loss becomes negative',
+        'It automatically switches to OLS',
+      ],
+      correct: 0,
+      explanation:
+        'Because σ(z) only reaches 0 or 1 at z = ±∞, unregularised gradient descent keeps growing ||w|| indefinitely unless L2 regularisation is added.',
+    },
+    {
+      id: 5,
+      q: 'In the NumPy implementation of Logistic Regression, why do we clip z to [−30, 30] and p to [1e-15, 1 - 1e-15]?',
+      options: [
+        'To prevent numerical overflow in exp(−z) and log(0) errors',
+        'To force all predictions to be 0.5',
+        'To speed up matrix multiplication by 100x',
+        'To remove outliers from X',
+      ],
+      correct: 0,
+      explanation:
+        'Clipping keeps exp(−z) and log(p) finite and numerically stable during training.',
+    },
+  ],
+};
+
+export default function ChapterQuiz({ chapter }: { chapter: number }) {
+  const questions = QUIZZES[chapter] || [];
+  return <CheckpointMCQ questions={questions} />;
+}

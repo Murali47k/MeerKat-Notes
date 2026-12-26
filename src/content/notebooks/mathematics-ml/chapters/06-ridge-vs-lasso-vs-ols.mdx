@@ -1,0 +1,50 @@
+---
+title: Ridge vs Lasso vs Linear Regression
+description: Comparing OLS, Ridge (L2), and Lasso (L1) side-by-side with an interactive polynomial benchmark, outlier sensitivity, and a practical selection guide.
+order: 6
+readingTime: 10
+---
+
+import RegularizationComparePlot from '../../../../components/notebooks/mathematics-ml/02-ridge-lasso/RegularizationComparePlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Interactive Comparison: OLS vs Ridge vs Lasso
+
+Before diving into the comparison table, experiment directly with all three models below. Adjust the polynomial degree, regularisation strength $\lambda$, and toggle high-leverage outliers to see how each model reacts:
+
+<RegularizationComparePlot client:visible />
+
+### What to Notice in the Simulation
+1. **At $\lambda = 0$:** Ridge and Lasso reduce to ordinary Linear Regression (OLS), oscillating wildly through noisy points when polynomial degree is high.
+2. **Smooth Shrinkage (Ridge):** Increasing $\lambda$ tames Ridge's curve smoothly while keeping all polynomial weights non-zero.
+3. **Sparsity (Lasso):** Lasso zeros out unnecessary polynomial terms completely, simplifying the model.
+4. **Outlier Resistance:** When an extreme outlier is added, OLS swings dramatically to chase it, while Ridge and Lasso stay anchored to the true trend.
+
+---
+
+## 2. Side-by-Side Comparison
+
+| Property | Linear Regression (OLS) | Ridge ($L_2$) | Lasso ($L_1$) |
+|---|---|---|---|
+| **Penalty Term** | None | $\frac{\lambda}{2} \|\mathbf{w}\|_2^2$ (sum of squares) | $\lambda \|\mathbf{w}\|_1$ (sum of absolutes) |
+| **Solution Method** | Closed-form $(\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$ | Closed-form $(\mathbf{X}^\top\mathbf{X} + \tilde{\lambda}\mathbf{I})^{-1}\mathbf{X}^\top\mathbf{y}$ | Iterative (Coordinate Descent) |
+| **Constraint Geometry** | Unconstrained | Smooth circle / sphere | Sharp diamond (corners on axes) |
+| **Feature Selection** | No | No (shrinks weights, rarely exact $0$) | **Yes** (sets weak weights to exact $0$) |
+| **Multicollinearity** | Fails / explosive weights | Handles smoothly (shares weight) | Picks 1 feature arbitrarily, drops rest |
+| **High Dimensions ($d > m$)** | Cannot be solved uniquely | Solves easily | Selects at most $m$ features |
+| **Feature Scaling Needed?** | Optional (only for interpretation) | **Mandatory** | **Mandatory** |
+
+---
+
+## 3. Practical Guide: Which One Should You Choose?
+
+- **Choose Linear Regression (OLS)** when you have a small number of clean, uncorrelated features ($d \ll m$) and want an unbiased baseline.
+- **Choose Ridge Regression ($L_2$)** when most features are genuinely useful, features are correlated (multicollinearity), or you want stable predictions with $d > m$.
+- **Choose Lasso Regression ($L_1$)** when you have many features and suspect only a small subset actually matters, giving you automatic feature selection and a simpler, interpretable model.
+- **Choose Elastic Net** when you want Lasso's sparsity *and* Ridge's stability on correlated features.
+
+---
+
+## 4. Checkpoint Exercises
+
+<ChapterQuiz chapter={6} client:visible />
