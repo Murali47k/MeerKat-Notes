@@ -23,6 +23,11 @@
     "14-knn",
     "15-naive-bayes",
     "16-decision-trees-classification",
-    "17-decision-trees-regression"
+    "17-decision-trees-regression",
+    "18-bagging-random-forests",
+    "19-gradient-boosting",
+    "20-cross-validation",
+    "21-preprocessing-leakage",
+    "22-class-imbalance"
   ]
 }

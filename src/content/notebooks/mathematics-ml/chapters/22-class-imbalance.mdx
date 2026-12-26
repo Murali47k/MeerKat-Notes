@@ -1,0 +1,43 @@
+---
+title: "Class Imbalance & Threshold Optimization"
+description: Handling skewed datasets with class weights, resampling, and tuning the decision threshold for the best Precision-Recall tradeoff.
+order: 22
+readingTime: 8
+---
+
+import ThresholdPlot from '../../../../components/notebooks/mathematics-ml/22-class-imbalance/ThresholdPlot.tsx';
+import FunFact from '../../../../components/FunFact.astro';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Why Class Imbalance Is a Problem
+
+When one class is rare (e.g., 1% fraud or 2% rare disease), standard models minimise overall error by favoring the majority class. A lazy model can predict `0` for everyone and get **99% accuracy** while missing **100% of the rare events** you actually care about!
+
+### How to Solve It
+- **Class Weights:** Penalise mistakes on the rare class more heavily during training (e.g., `class_weight="balanced"`).
+- **Resampling:** Either **oversample** the minority class or **undersample** the majority class (always *only* on the training set to avoid leakage!).
+- **Threshold Optimization:** Keep the model as is, and move the decision threshold $\tau$ away from the default `0.5`!
+
+<FunFact title="Fun Fact: SMOTE (Synthetic Minority Over-sampling)">
+
+Instead of simply copying existing minority examples (which can cause a model to memorise duplicates), **SMOTE** picks a minority point and one of its nearest minority neighbors, then creates a brand-new **synthetic point** at a random spot on the straight line connecting them!
+
+Remember: always apply SMOTE strictly **inside the training set** (never before the train/test split).
+
+</FunFact>
+
+---
+
+## 2. Tuning the Decision Threshold ($\tau$)
+
+Most classifiers output a probability $p \in [0, 1]$ and predict `1` if $p \ge \tau$. Lowering $\tau$ catches more positives (**higher Recall**) at the cost of more false alarms (**lower Precision**).
+
+Slide $\tau$ below to find the sweet spot where Precision, Recall, or **F1-score** matches your real-world cost tradeoff:
+
+<ThresholdPlot client:visible />
+
+---
+
+## 3. Checkpoint Exercises
+
+<ChapterQuiz chapter={22} client:visible />

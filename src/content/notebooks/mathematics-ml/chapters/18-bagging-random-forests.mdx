@@ -1,0 +1,45 @@
+---
+title: "Bagging & Random Forests"
+description: Bootstrap sampling, variance reduction through averaging, feature randomness, and why Random Forests outperform single decision trees.
+order: 18
+readingTime: 8
+---
+
+import RandomForestPlot from '../../../../components/notebooks/mathematics-ml/18-bagging-random-forests/RandomForestPlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. The Problem with a Single Decision Tree
+
+A single deep decision tree has low bias, but **very high variance**: change a few training rows and the entire tree structure can flip.
+
+**Bagging** (**B**ootstrap **Agg**regat**ing**) fixes this with the wisdom of the crowd: train many independent trees on slightly different random datasets, then average their predictions.
+
+> **Bias-Variance Tradeoff:** Bagging leaves **bias roughly unchanged** (each tree is still deep and flexible), while **sharply reducing variance** by averaging away each individual tree's random mistakes.
+
+---
+
+## 2. Bootstrap Sampling
+
+Given a dataset of $m$ rows, each tree receives a **bootstrap sample**: draw $m$ rows **with replacement**. On average, each tree sees about `63%` of the unique rows, leaving `37%` unseen (**out-of-bag** samples) that can be used for free validation!
+
+---
+
+## 3. Feature Randomness & How Classification Works
+
+If one feature is super strong, every bagged tree will split on it at the root, making the trees look very similar (high correlation $\rho$).
+
+A **Random Forest** goes one step further: at each split, it only considers a **random subset** of features (typically $\sqrt{d}$ for classification or $d/3$ for regression). This decorrelates the trees, pushing the variance down even further:
+
+$$\text{Var}(\bar{T}) = \rho \sigma^2 + \frac{1 - \rho}{B} \sigma^2$$
+
+### How Random Forest Makes a Prediction
+- **Classification:** Every tree casts a vote for a class label (hard voting) or outputs class probabilities that are averaged across all trees (soft voting). The class with the **majority vote / highest average probability** wins.
+- **Regression:** It simply takes the **average** of all trees' numerical predictions.
+
+<RandomForestPlot client:visible />
+
+---
+
+## 4. Checkpoint Exercises
+
+<ChapterQuiz chapter={18} client:visible />

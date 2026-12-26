@@ -1,0 +1,40 @@
+---
+title: "Preprocessing & Data Leakage"
+description: Feature scaling, categorical encoding, missing value imputation, and using pipelines to prevent data leakage.
+order: 21
+readingTime: 8
+---
+
+import PipelineLeakagePlot from '../../../../components/notebooks/mathematics-ml/21-preprocessing-leakage/PipelineLeakagePlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Why Preprocessing Matters
+
+Real-world datasets are messy: they contain missing values, text categories, and columns measured in wildly different units (like `age` in tens vs `salary` in hundreds of thousands). Most algorithms expect clean, numeric, similarly scaled inputs to learn fairly.
+
+Three core preprocessing steps:
+
+- **Imputation:** Filling missing values (e.g., mean, median, or most frequent category).
+- **Encoding:** Converting text categories into numbers (One-Hot Encoding for unordered categories, Ordinal Encoding for ranked ones).
+- **Scaling:** Standardising numeric features to zero mean and unit variance (crucial for Linear/Ridge/Lasso, SVM, and k-NN; not needed for Decision Trees).
+
+---
+
+## 2. What is Data Leakage (and How to Prevent It)
+
+**Data leakage** happens when information from the **validation or test set** accidentally sneaks into the training process. This produces an artificially high score during development that **fails badly in production**.
+
+The classic mistake is calling `scaler.fit(X_all)` **before** splitting into train and test sets. The scaler learns the test set's mean and standard deviation before training even begins!
+
+<PipelineLeakagePlot client:visible />
+
+### How to Prevent Data Leakage
+1. **Split first, preprocess second:** Always create your train/test split before imputing, scaling, or resampling.
+2. **Fit only on Train:** Call `.fit()` strictly on `X_train`, and only `.transform()` on `X_val` / `X_test`.
+3. **Use a Pipeline:** Wrap imputation, scaling, encoding, and your model inside a `Pipeline`. Inside cross-validation, the pipeline automatically isolates every validation fold.
+
+---
+
+## 3. Checkpoint Exercises
+
+<ChapterQuiz chapter={21} client:visible />

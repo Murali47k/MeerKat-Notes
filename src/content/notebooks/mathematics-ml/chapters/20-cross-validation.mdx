@@ -1,0 +1,44 @@
+---
+title: "Cross-Validation & Hyperparameter Tuning"
+description: K-fold cross-validation for reliable error estimates, and choosing between Grid Search and Random Search.
+order: 20
+readingTime: 8
+---
+
+import CrossValidationPlot from '../../../../components/notebooks/mathematics-ml/20-cross-validation/CrossValidationPlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Why One Train/Test Split Is Not Enough
+
+Evaluating a model on a single random validation split can be lucky or unlucky. **K-Fold Cross-Validation** splits the training data into $K$ equal slices (**folds**), then trains $K$ times: each fold gets one turn as the validation set while the other $K - 1$ folds are used for training.
+
+Averaging the $K$ validation scores gives a much more reliable estimate of how well the model will generalise to unseen data.
+
+<CrossValidationPlot client:visible />
+
+---
+
+## 2. Why Do We Do Hyperparameter Tuning?
+
+Parameters (like weights $w$) are learned from data. **Hyperparameters** (like `max_depth`, `C`, `alpha`, or `k`) control how flexible the model is and must be chosen *before* training.
+
+Default library settings are rarely optimal for your specific dataset:
+- Too simple (e.g., `max_depth=1`) leads to **underfitting (high bias)**.
+- Too complex (e.g., `max_depth=None`) leads to **overfitting (high variance)**.
+
+**Hyperparameter tuning** systematically searches for the combination that achieves the best **cross-validation score**, placing your model right at the bias-variance sweet spot.
+
+### Grid Search vs Random Search
+
+| Method | How it works | Best for |
+|---|---|---|
+| **Grid Search** | Tries every single combination in a fixed grid | Small search spaces (1 to 2 hyperparameters) |
+| **Random Search** | Samples random combinations from ranges | Larger spaces; explores more unique values of important hyperparameters |
+
+> **Golden Rule:** Keep a separate **Test Set** locked away until the very end. Use Cross-Validation only on the training set to pick hyperparameters.
+
+---
+
+## 3. Checkpoint Exercises
+
+<ChapterQuiz chapter={20} client:visible />

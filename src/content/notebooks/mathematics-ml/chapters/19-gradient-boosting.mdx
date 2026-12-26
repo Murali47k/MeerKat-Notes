@@ -1,0 +1,80 @@
+---
+title: Gradient Boosting
+description: Additive models, learning from residuals step by step, negative gradients, learning rate, and boosting vs bagging.
+order: 19
+readingTime: 8
+---
+
+import GradientBoostingPlot from '../../../../components/notebooks/mathematics-ml/19-gradient-boosting/GradientBoostingPlot.tsx';
+import CodeExample from '../../../../components/CodeExample.astro';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Bagging vs Boosting
+
+- **Bagging (Random Forests):** Trains trees **in parallel** to reduce **variance**.
+- **Boosting (Gradient Boosting / AdaBoost):** Trains shallow trees (**stumps**) **sequentially**, where each new tree focuses on fixing the mistakes of the previous ones.
+
+> **Bias-Variance Tradeoff:** Boosting primarily **reduces bias** by turning many weak, simple learners into one strong model (though too many stages can eventually increase variance).
+
+---
+
+## 2. AdaBoost (Adaptive Boosting)
+
+Before Gradient Boosting, **AdaBoost** introduced the idea of boosting by **reweighting the training points** after every round:
+
+1. Start with equal weight $w_i = \frac{1}{m}$ for every training sample.
+2. Train a weak learner (usually a depth-1 decision stump).
+3. Measure its weighted error $\epsilon$, and give it a voting power:
+   $$\alpha = \frac{1}{2} \ln\left(\frac{1 - \epsilon}{\epsilon}\right)$$
+4. **Increase the weights** of misclassified points so the next stump pays more attention to them, and renormalise weights to sum to `1`.
+5. Final prediction is the **weighted majority vote** of all stumps.
+
+<CodeExample title="adaboost_simple.py" language="python">
+
+```python
+import numpy as np
+
+def adaboost_step(y_true, y_pred, weights):
+    """One weight-update step of AdaBoost (labels in {-1, +1})."""
+    misclassified = (y_true != y_pred).astype(float)
+    error = np.clip(np.sum(weights * misclassified), 1e-10, 1 - 1e-10)
+
+    # Higher alpha = more accurate stump gets a bigger vote
+    alpha = 0.5 * np.log((1 - error) / error)
+
+    # Boost weights on misclassified points, shrink on correct ones
+    new_weights = weights * np.exp(-alpha * y_true * y_pred)
+    new_weights /= np.sum(new_weights)
+    return alpha, new_weights
+```
+
+</CodeExample>
+
+---
+
+## 3. Gradient Boosting: Additive Models & Residuals
+
+Gradient Boosting builds its prediction one small step at a time:
+
+$$F_m(x) = F_{m-1}(x) + \eta \cdot h_m(x)$$
+
+where:
+- $F_0(x)$ is a simple starting guess (like the mean $\bar{y}$).
+- $h_m(x)$ is a shallow tree trained to predict the **residual** (error) left behind: $r^{(i)} = y^{(i)} - F_{m-1}(x^{(i)})$.
+- $\eta \in (0, 1]$ is the **learning rate** (shrinkage), keeping each correction small to avoid overfitting.
+
+### Connection to Negative Gradients
+
+For MSE loss $L = \frac{1}{2}(y - F(x))^2$, the negative gradient with respect to $F(x)$ is literally the residual:
+
+$$-\frac{\partial L}{\partial F(x)} = y - F(x)$$
+
+That is why it is called **Gradient Boosting**: for any smooth loss function, each tree fits the negative gradient!
+
+<GradientBoostingPlot client:visible />
+
+---
+
+## 3. Checkpoint Exercises
+
+<ChapterQuiz chapter={19} client:visible />

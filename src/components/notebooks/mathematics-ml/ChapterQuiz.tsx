@@ -1141,6 +1141,301 @@ const QUIZZES: Record<number, MCQQuestion[]> = {
         'Any x beyond the outermost split simply falls into the edge leaf and receives that leaf’s constant mean.',
     },
   ],
+  18: [
+    {
+      id: 1,
+      q: 'What is Bootstrap sampling in Bagging?',
+      options: [
+        'Splitting the data sequentially without replacement',
+        'Drawing m rows randomly WITH replacement from the training set',
+        'Deleting the minority class',
+        'Sorting features by variance',
+      ],
+      correct: 1,
+      explanation:
+        'Sampling with replacement creates slightly different datasets for each tree while keeping the sample size equal to m.',
+    },
+    {
+      id: 2,
+      q: 'What error component does Bagging primarily reduce?',
+      options: [
+        'Irreducible noise',
+        'Variance (overfitting)',
+        'Bias only',
+        'Feature count',
+      ],
+      correct: 1,
+      explanation:
+        'Averaging many independent high-variance trees cancels out random fluctuations and drops overall variance.',
+    },
+    {
+      id: 3,
+      q: 'What extra idea turns Bagging into a Random Forest?',
+      options: [
+        'Using only 1 tree',
+        'Considering only a random subset of features at each split to decorrelate the trees',
+        'Training trees sequentially on residuals',
+        'Removing all leaves',
+      ],
+      correct: 1,
+      explanation:
+        'Feature randomness stops one dominant feature from appearing at the root of every tree, lowering tree correlation rho.',
+    },
+    {
+      id: 4,
+      q: 'Roughly what fraction of unique rows are left out (out-of-bag) in each bootstrap sample?',
+      options: ['0%', '37%', '50%', '90%'],
+      correct: 1,
+      explanation:
+        'Each row has a (1 - 1/m)^m ≈ 1/e ≈ 36.8% chance of not being drawn in a bootstrap sample.',
+    },
+    {
+      id: 5,
+      q: 'In Var(avg) = rho*sigma^2 + ((1-rho)/B)*sigma^2, why does adding more trees B eventually plateau?',
+      options: [
+        'Because the first term rho*sigma^2 does not shrink as B grows',
+        'Because sigma^2 grows with B',
+        'Because trees stop splitting',
+        'Because B must be less than 10',
+      ],
+      correct: 0,
+      explanation:
+        'Correlation rho between trees sets a lower floor on how much averaging alone can reduce variance.',
+    },
+  ],
+  19: [
+    {
+      id: 1,
+      q: 'How are trees trained in Gradient Boosting?',
+      options: [
+        'In parallel on random bootstrap samples',
+        'Sequentially, where each new tree fits the mistakes (residuals) of the previous ensemble',
+        'Completely independently with no loss function',
+        'Only using depth-100 trees',
+      ],
+      correct: 1,
+      explanation:
+        'Boosting is an additive sequential model where each weak learner corrects the errors left behind.',
+    },
+    {
+      id: 2,
+      q: 'For MSE loss L = 0.5*(y - F(x))^2, what is the negative gradient with respect to F(x)?',
+      options: ['F(x)', 'The residual (y - F(x))', '0', 'y^2'],
+      correct: 1,
+      explanation:
+        'Differentiating gives -(F(x) - y) = y - F(x), which is exactly the residual.',
+    },
+    {
+      id: 3,
+      q: 'What does a small learning rate (eta) do in Gradient Boosting?',
+      options: [
+        'Makes each tree’s correction smaller, reducing overfitting (usually paired with more trees)',
+        'Causes immediate divergence',
+        'Removes the need for residuals',
+        'Turns boosting into k-NN',
+      ],
+      correct: 0,
+      explanation:
+        'Shrinkage forces the ensemble to take careful, small steps toward the target.',
+    },
+    {
+      id: 4,
+      q: 'Which error component does Boosting primarily target?',
+      options: ['Bias', 'Irreducible noise', 'Memory usage', 'Feature scaling'],
+      correct: 0,
+      explanation:
+        'By combining weak (high-bias) learners sequentially, boosting builds a much more accurate low-bias model.',
+    },
+    {
+      id: 5,
+      q: 'What is the starting prediction F_0(x) in standard regression Gradient Boosting?',
+      options: ['Always 0', 'A simple constant like the mean of y', 'The maximum feature value', 'A random vector'],
+      correct: 1,
+      explanation:
+        'Starting at the mean gives the best constant MSE baseline before adding residual trees.',
+    },
+  ],
+  20: [
+    {
+      id: 1,
+      q: 'In 5-fold cross-validation, how many times is each sample used for validation?',
+      options: ['0 times', 'Exactly 1 time', '4 times', '5 times'],
+      correct: 1,
+      explanation:
+        'Each fold serves as the validation set exactly once and as part of the training set 4 times.',
+    },
+    {
+      id: 2,
+      q: 'Which of the following is a hyperparameter (not learned directly from training data)?',
+      options: ['Linear regression slope b1', 'Decision tree max_depth', 'Logistic regression weight w1', 'Residual e'],
+      correct: 1,
+      explanation:
+        'max_depth is set before training begins, whereas weights and slopes are learned during fitting.',
+    },
+    {
+      id: 3,
+      q: 'Why is Random Search often preferred over Grid Search when tuning many hyperparameters?',
+      options: [
+        'It explores more distinct values of the most important hyperparameters within the same budget',
+        'It guarantees finding the exact global minimum',
+        'It does not require cross-validation',
+        'It only tests 1 combination',
+      ],
+      correct: 0,
+      explanation:
+        'Grid Search wastes evaluations testing the same value of an important parameter repeatedly across unimportant ones.',
+    },
+    {
+      id: 4,
+      q: 'When should you evaluate your model on the final held-out Test Set?',
+      options: [
+        'After every single hyperparameter trial',
+        'Only once at the very end, after selecting the best model via cross-validation',
+        'Before splitting the data',
+        'Never',
+      ],
+      correct: 1,
+      explanation:
+        'Repeatedly tuning against the test set leaks information and gives an overly optimistic estimate.',
+    },
+    {
+      id: 5,
+      q: 'Why is K-fold CV more reliable than a single train/validation split?',
+      options: [
+        'It averages performance across K different splits, reducing luck/variance in the score',
+        'It makes the dataset K times larger in reality',
+        'It eliminates the need for labels',
+        'It removes all bias',
+      ],
+      correct: 0,
+      explanation:
+        'Every point gets validated once, giving a much stabler estimate of generalisation error.',
+    },
+  ],
+  21: [
+    {
+      id: 1,
+      q: 'Which of the following is a classic example of data leakage?',
+      options: [
+        'Fitting a StandardScaler on the entire dataset BEFORE splitting into train and test',
+        'Fitting a StandardScaler only on X_train and calling .transform() on X_test',
+        'Using One-Hot Encoding inside a Pipeline',
+        'Evaluating once on a held-out test set',
+      ],
+      correct: 0,
+      explanation:
+        'Fitting on all data lets the test set’s mean and variance leak into the training transformation.',
+    },
+    {
+      id: 2,
+      q: 'Which family of models generally does NOT require feature scaling?',
+      options: ['k-Nearest Neighbors', 'SVM with RBF kernel', 'Decision Trees & Random Forests', 'Ridge & Lasso Regression'],
+      correct: 2,
+      explanation:
+        'Tree splits only compare thresholds on one feature at a time, so scaling leaves tree structure unchanged.',
+    },
+    {
+      id: 3,
+      q: 'What is imputation?',
+      options: [
+        'Removing duplicate columns',
+        'Filling in missing values (e.g., with the training mean or median)',
+        'Multiplying all weights by lambda',
+        'Shuffling the rows',
+      ],
+      correct: 1,
+      explanation:
+        'Imputation replaces missing entries so algorithms that require complete numeric inputs can run cleanly.',
+    },
+    {
+      id: 4,
+      q: 'Which encoding is best for an unordered categorical feature like "Color" = {Red, Green, Blue}?',
+      options: ['One-Hot Encoding', 'Multiplying by 100', 'Ordinal Encoding (Red=1, Green=2, Blue=3)', 'Imputation'],
+      correct: 0,
+      explanation:
+        'One-Hot Encoding avoids inventing a fake numeric ordering between unrelated categories.',
+    },
+    {
+      id: 5,
+      q: 'Why should preprocessing steps be wrapped inside a Pipeline during cross-validation?',
+      options: [
+        'It ensures scalers and imputers are fit strictly on each training fold, preventing leakage',
+        'It disables validation folds',
+        'It increases training error on purpose',
+        'It replaces the classifier',
+      ],
+      correct: 0,
+      explanation:
+        'A Pipeline automatically keeps validation data isolated during every CV fold.',
+    },
+  ],
+  22: [
+    {
+      id: 1,
+      q: 'What does setting class_weight="balanced" do on an imbalanced dataset?',
+      options: [
+        'Deletes 90% of the data',
+        'Penalises errors on the rare minority class more heavily during training',
+        'Sets all predictions to 0.5',
+        'Removes the threshold',
+      ],
+      correct: 1,
+      explanation:
+        'Higher weights on rare classes force the loss function to care about catching minority examples.',
+    },
+    {
+      id: 2,
+      q: 'What happens when you lower the decision threshold tau from 0.5 to 0.2?',
+      options: [
+        'Recall typically increases while Precision typically decreases',
+        'Precision increases while Recall drops to 0',
+        'Both Precision and Recall drop to 0',
+        'Nothing changes',
+      ],
+      correct: 0,
+      explanation:
+        'A lower threshold flags more examples as positive, catching more true positives (higher recall) but also adding more false alarms (lower precision).',
+    },
+    {
+      id: 3,
+      q: 'When using resampling (like oversampling or SMOTE), where should it be applied?',
+      options: [
+        'On the entire dataset before splitting',
+        'ONLY on the training set (inside each CV fold)',
+        'Only on the test set',
+        'Never during training',
+      ],
+      correct: 1,
+      explanation:
+        'Oversampling before splitting leaks near-duplicate samples into the test set, producing fake high scores.',
+    },
+    {
+      id: 4,
+      q: 'If a bank says "catching 90% of fraud matters more than avoiding a few extra false alerts", what should you do?',
+      options: [
+        'Raise tau to 0.99',
+        'Lower tau to increase Recall (sensitivity) while keeping Precision acceptable',
+        'Optimise strictly for Accuracy',
+        'Drop all fraud examples',
+      ],
+      correct: 1,
+      explanation:
+        'Lowering the threshold trades a bit of precision for much higher recall on the critical minority class.',
+    },
+    {
+      id: 5,
+      q: 'Why is the default threshold tau = 0.5 often suboptimal on imbalanced datasets?',
+      options: [
+        'Because the best tradeoff between false positives and false negatives depends on class rarity and error costs',
+        'Because probabilities can never exceed 0.5',
+        'Because F1 is always 0 at 0.5',
+        'Because 0.5 is only valid for regression',
+      ],
+      correct: 0,
+      explanation:
+        'Tuning tau on validation data aligns the model’s decisions directly with the metric and cost that matter.',
+    },
+  ],
 };
 
 export default function ChapterQuiz({ chapter }: { chapter: number }) {
