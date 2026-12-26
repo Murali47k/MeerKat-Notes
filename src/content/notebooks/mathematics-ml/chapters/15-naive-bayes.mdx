@@ -1,0 +1,99 @@
+---
+title: Naive Bayes Classifier
+description: Bayes' theorem, likelihood, the conditional independence assumption, Laplace smoothing, and a clean Python spam-filter implementation.
+order: 15
+readingTime: 10
+---
+
+import CodeExample from '../../../../components/CodeExample.astro';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Bayes' Theorem in Plain Terms
+
+**Naive Bayes** is a fast, probabilistic classifier built directly on **Bayes' Theorem**:
+
+$$P(y \mid \mathbf{x}) = \frac{P(\mathbf{x} \mid y)\, P(y)}{P(\mathbf{x})}$$
+
+Each piece has a simple meaning:
+- **$P(y \mid \mathbf{x})$ (Posterior):** Probability of class $y$ (e.g., `Spam`) *after* seeing the features $\mathbf{x}$ (the words in the email).
+- **$P(y)$ (Prior):** How common class $y$ is overall (e.g., `20%` of all emails are spam).
+- **$P(\mathbf{x} \mid y)$ (Likelihood):** How likely these features are if the email is truly class $y$.
+- **$P(\mathbf{x})$ (Evidence):** Same for all classes, so we can ignore it when comparing classes!
+
+---
+
+## 2. The "Naive" Independence Assumption
+
+Computing $P(x_1, x_2, \dots, x_d \mid y)$ directly for thousands of words is impossible because we would need to see every exact combination of words.
+
+Naive Bayes makes one bold, "naive" assumption: **all features are conditionally independent given the class $y$**:
+
+$$P(x_1, x_2, \dots, x_d \mid y) \approx \prod_{j=1}^{d} P(x_j \mid y)$$
+
+Even though words in real sentences are *not* truly independent, this shortcut works remarkably well in practice and makes training blazingly fast!
+
+> **Log-Probabilities:** Multiplying many tiny probabilities like $0.001 \times 0.002 \times \dots$ can underflow to `0.0` in floating-point math. In code, we take logarithms and **sum** them instead:
+> $$\ln P(y) + \sum_{j=1}^{d} \ln P(x_j \mid y)$$
+
+---
+
+## 3. Laplace Smoothing (Fixing the Zero-Probability Trap)
+
+Suppose the word `"crypto"` never appeared in your training `Ham` emails, so $P(\text{"crypto"} \mid \text{Ham}) = 0$.
+
+Without smoothing, multiplying by `0` wipes out the entire product for `Ham`, forcing the model to be `100%` certain it's `Spam` regardless of every other word!
+
+**Laplace Smoothing** fixes this by adding a small constant $\alpha$ (usually $\alpha = 1$) to every word count:
+
+$$P(x_j \mid y) = \frac{\text{count}(x_j, y) + \alpha}{\text{total words in } y + \alpha \cdot V}$$
+
+where $V$ is the vocabulary size (number of unique words). Now no probability is ever `0`!
+
+---
+
+## 4. Python Implementation from Scratch
+
+<CodeExample title="multinomial_naive_bayes.py" language="python">
+
+```python
+import numpy as np
+
+class MultinomialNaiveBayes:
+    """Naive Bayes for word-count features with Laplace smoothing."""
+    def __init__(self, alpha: float = 1.0):
+        self.alpha = alpha
+
+    def fit(self, X: np.ndarray, y: np.ndarray):
+        self.classes = np.unique(y)
+        n_samples, n_features = X.shape
+        self.log_priors = {}
+        self.log_likelihoods = {}
+
+        for c in self.classes:
+            X_c = X[y == c]
+            self.log_priors[c] = np.log(len(X_c) / n_samples)
+
+            # Laplace smoothing
+            word_counts = np.sum(X_c, axis=0) + self.alpha
+            total_words = np.sum(word_counts)
+            self.log_likelihoods[c] = np.log(word_counts / total_words)
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        preds = []
+        for x in X:
+            scores = {
+                c: self.log_priors[c] + np.sum(x * self.log_likelihoods[c])
+                for c in self.classes
+            }
+            preds.append(max(scores, key=scores.get))
+        return np.array(preds)
+```
+
+</CodeExample>
+
+---
+
+## 5. Checkpoint Exercises
+
+<ChapterQuiz chapter={15} client:visible />

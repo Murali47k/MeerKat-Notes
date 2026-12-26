@@ -212,7 +212,7 @@ export default function KernelTrickPlot() {
               y={c.gy}
               width={cellSize + 0.5}
               height={cellSize + 0.5}
-              fill={c.pos ? '#dbeafe' : '#ffe4e6'}
+              fill={c.pos ? '#93c5fd' : '#fda4af'}
             />
           ))}
           {points.map((p, idx) => (
@@ -220,10 +220,10 @@ export default function KernelTrickPlot() {
               key={idx}
               cx={toSvg(p.x)}
               cy={toSvg(p.y, true)}
-              r="5"
-              fill={p.label === 1 ? '#2563eb' : '#e11d48'}
+              r="5.5"
+              fill={p.label === 1 ? '#1d4ed8' : '#be123c'}
               stroke="#ffffff"
-              strokeWidth="1.5"
+              strokeWidth="2"
             />
           ))}
         </svg>

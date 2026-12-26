@@ -19,6 +19,8 @@
     "10-classification-evaluation",
     "11-roc-auc-pr-curves",
     "12-svm-margin",
-    "13-kernel-trick"
+    "13-kernel-trick",
+    "14-knn",
+    "15-naive-bayes"
   ]
 }

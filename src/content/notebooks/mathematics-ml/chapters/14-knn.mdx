@@ -1,0 +1,93 @@
+---
+title: "k-Nearest Neighbors (k-NN)"
+description: Distance metrics (Euclidean, Manhattan, Cosine), uniform vs weighted voting, choosing k, and an interactive k-NN explorer.
+order: 14
+readingTime: 10
+---
+
+import KnnPlot from '../../../../components/notebooks/mathematics-ml/14-knn/KnnPlot.tsx';
+import CodeExample from '../../../../components/CodeExample.astro';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Intuition: Birds of a Feather
+
+**k-Nearest Neighbors (k-NN)** is one of the simplest algorithms in machine learning. It has **no training phase** at all (which is why it is called a **lazy learner**): it simply stores the training points.
+
+When a new query point arrives, k-NN:
+1. Measures the distance from the query point to every training point.
+2. Picks the **$k$ closest neighbors**.
+3. Lets them **vote** on the class label (majority wins).
+
+---
+
+## 2. Distance Metrics
+
+How do we measure "closest"? Three common choices:
+
+| Metric | Formula | Best for |
+|---|---|---|
+| **Euclidean ($L_2$)** | $\sqrt{\sum (x_i - z_i)^2}$ | Straight-line distance in continuous space |
+| **Manhattan ($L_1$)** | $\sum \|x_i - z_i\|$ | Grid-like paths or high-dimensional data |
+| **Cosine Distance** | $1 - \frac{\mathbf{x}^\top \mathbf{z}}{\|\mathbf{x}\|\|\mathbf{z}\|}$ | Text embeddings & direction similarity |
+
+> **Always scale your features!** If feature A ranges from `0` to `100,000` and feature B ranges from `0` to `1`, Euclidean distance will completely ignore feature B unless both are standardised.
+
+---
+
+## 3. Choosing $k$ and Weighted Voting
+
+- **Small $k$ (e.g., $k = 1$):** Very flexible, jagged boundary. Sensitive to noisy outliers (**overfitting / high variance**).
+- **Large $k$ (e.g., $k = 25$):** Smooth boundary, ignores local detail (**underfitting / high bias**).
+- **Tip:** Use an **odd** $k$ for binary classification to avoid tie votes.
+
+### Distance-Weighted Voting
+
+Instead of giving all $k$ neighbors an equal `1` vote, **weighted voting** gives closer neighbors more influence:
+
+$$\text{weight}_i = \frac{1}{d(\mathbf{x}, \mathbf{x}^{(i)}) + \epsilon}$$
+
+---
+
+## 4. Interactive k-NN Explorer
+
+Click anywhere on the plot below to move the query point, change $k$, switch between Euclidean and Manhattan distance, and toggle weighted voting:
+
+<KnnPlot client:visible />
+
+---
+
+## 5. Python Implementation from Scratch
+
+<CodeExample title="knn_classifier.py" language="python">
+
+```python
+import numpy as np
+from collections import Counter
+
+class KNNClassifier:
+    def __init__(self, k: int = 3):
+        self.k = k
+
+    def fit(self, X: np.ndarray, y: np.ndarray):
+        self.X_train = X
+        self.y_train = y
+        return self
+
+    def predict_one(self, x: np.ndarray) -> int:
+        # Euclidean distances to all training points
+        distances = np.linalg.norm(self.X_train - x, axis=1)
+        k_indices = np.argsort(distances)[:self.k]
+        k_labels = self.y_train[k_indices]
+        return Counter(k_labels).most_common(1)[0][0]
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        return np.array([self.predict_one(x) for x in X])
+```
+
+</CodeExample>
+
+---
+
+## 6. Checkpoint Exercises
+
+<ChapterQuiz chapter={14} client:visible />

@@ -873,6 +873,140 @@ const QUIZZES: Record<number, MCQQuestion[]> = {
         'With d = 1 and c = 0, (x^T z + 0)^1 = x^T z, which is the exact linear dot product.',
     },
   ],
+  14: [
+    {
+      id: 1,
+      q: 'Why is k-Nearest Neighbors (k-NN) called a "lazy learner"?',
+      options: [
+        'It only trains for 1 epoch',
+        'It stores the training data and does no work until a prediction is requested',
+        'It ignores half of the features',
+        'It always predicts the majority class',
+      ],
+      correct: 1,
+      explanation:
+        'k-NN has no training phase or learned weights; all distance computations happen at prediction time.',
+    },
+    {
+      id: 2,
+      q: 'What happens in k-NN when you choose k = 1?',
+      options: [
+        'The model has high bias and underfits',
+        'The decision boundary becomes jagged and very sensitive to noise (high variance / overfitting)',
+        'Every point is predicted as the global mean',
+        'Distance metrics stop mattering',
+      ],
+      correct: 1,
+      explanation:
+        'With k = 1, a single noisy outlier creates an island around itself, causing overfitting.',
+    },
+    {
+      id: 3,
+      q: 'How does distance-weighted voting improve k-NN?',
+      options: [
+        'It gives closer neighbors a stronger vote (e.g. 1 / d) than farther neighbors',
+        'It deletes all neighbors farther than 1 unit',
+        'It forces k to always equal 1',
+        'It removes the need for feature scaling',
+      ],
+      correct: 0,
+      explanation:
+        'Weighting votes by 1/d ensures that a very close neighbor counts more than a distant one.',
+    },
+    {
+      id: 4,
+      q: 'Why is feature standardisation important before running k-NN with Euclidean distance?',
+      options: [
+        'Features with larger numeric ranges would otherwise dominate the distance calculation',
+        'Euclidean distance cannot handle negative numbers',
+        'Standardisation turns k-NN into linear regression',
+        'It reduces k to 1 automatically',
+      ],
+      correct: 0,
+      explanation:
+        'A feature ranging from 0 to 100,000 will completely drown out a feature ranging from 0 to 1 unless both are scaled.',
+    },
+    {
+      id: 5,
+      q: 'Which distance metric measures the angle between two vectors rather than their straight-line distance?',
+      options: [
+        'Euclidean distance',
+        'Manhattan distance',
+        'Cosine distance (1 - cosine similarity)',
+        'Hamming distance',
+      ],
+      correct: 2,
+      explanation:
+        'Cosine similarity/distance is widely used for text and high-dimensional embeddings because it focuses on direction rather than magnitude.',
+    },
+  ],
+  15: [
+    {
+      id: 1,
+      q: 'What does Bayes’ theorem compute in a Naive Bayes classifier?',
+      options: [
+        'The Euclidean distance to the nearest centroid',
+        'The posterior probability P(y | x) of a class given the observed features',
+        'The margin width between two hyperplanes',
+        'The sum of squared residuals',
+      ],
+      correct: 1,
+      explanation:
+        'Bayes’ theorem updates the prior P(y) with the likelihood P(x | y) to give the posterior P(y | x).',
+    },
+    {
+      id: 2,
+      q: 'Why is Naive Bayes called "naive"?',
+      options: [
+        'It assumes all features are conditionally independent given the class label',
+        'It only works on 1 feature',
+        'It cannot handle text data',
+        'It uses a random number generator to classify',
+      ],
+      correct: 0,
+      explanation:
+        'It assumes P(x_1, x_2 | y) = P(x_1 | y) * P(x_2 | y), ignoring correlations between features.',
+    },
+    {
+      id: 3,
+      q: 'What problem does Laplace smoothing (adding alpha = 1) solve in Naive Bayes?',
+      options: [
+        'Overfitting in deep neural networks',
+        'The zero-probability problem when an unseen word/feature has count 0 in a class',
+        'Multicollinearity in OLS',
+        'Slow matrix inversion',
+      ],
+      correct: 1,
+      explanation:
+        'Without smoothing, a single unseen word gives P(word | class) = 0, wiping out the entire product of probabilities.',
+    },
+    {
+      id: 4,
+      q: 'Why do Naive Bayes implementations usually sum log-probabilities instead of multiplying raw probabilities?',
+      options: [
+        'To prevent floating-point underflow when multiplying many small probabilities',
+        'Because logs make all probabilities positive',
+        'Because multiplication is not allowed in Python',
+        'To turn Naive Bayes into k-NN',
+      ],
+      correct: 0,
+      explanation:
+        'Multiplying dozens of small numbers like 0.001 can underflow to 0.0 in float64; taking logs turns products into safe sums.',
+    },
+    {
+      id: 5,
+      q: 'Which real-world task is Naive Bayes famously fast and effective for?',
+      options: [
+        'Spam filtering and text classification',
+        '3D image rendering',
+        'Training 100-layer convolutional networks',
+        'Sorting arrays',
+      ],
+      correct: 0,
+      explanation:
+        'Text classification has thousands of word features, and Naive Bayes trains in a single linear pass over the counts.',
+    },
+  ],
 };
 
 export default function ChapterQuiz({ chapter }: { chapter: number }) {
