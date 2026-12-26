@@ -739,6 +739,140 @@ const QUIZZES: Record<number, MCQQuestion[]> = {
         'Because Precision = TP / (TP + FP) and Recall = TP / (TP + FN) do not use TN, the PR curve stays honest when negatives vastly outnumber positives.',
     },
   ],
+  12: [
+    {
+      id: 1,
+      q: 'What is the main goal of a linear Support Vector Machine (SVM)?',
+      options: [
+        'Minimise the sum of squared errors across all points',
+        'Find the separating hyperplane with the widest possible margin (street) between classes',
+        'Cluster data into K groups without labels',
+        'Predict probabilities using the sigmoid function',
+      ],
+      correct: 1,
+      explanation:
+        'SVM maximises the distance between the decision boundary and the nearest data points from each class.',
+    },
+    {
+      id: 2,
+      q: 'Which data points actually determine the position of the SVM decision boundary?',
+      options: [
+        'Only the points farthest from the boundary',
+        'Only the Support Vectors (the closest points on or inside the margin)',
+        'Every single point equally',
+        'Only the class centroids',
+      ],
+      correct: 1,
+      explanation:
+        'If you remove non-support-vector points far from the street, the optimal SVM boundary does not move at all.',
+    },
+    {
+      id: 3,
+      q: 'In SVM, the width of the margin is 2 / ||w||. To maximise the margin, we:',
+      options: [
+        'Maximise ||w||',
+        'Minimise 0.5 * ||w||^2',
+        'Set w = 0',
+        'Ignore the bias b',
+      ],
+      correct: 1,
+      explanation:
+        'Maximising 2 / ||w|| is mathematically equivalent to minimising 0.5 * ||w||^2, which is a clean convex quadratic problem.',
+    },
+    {
+      id: 4,
+      q: 'In a Soft Margin SVM, what happens when you set the regularisation parameter C very small?',
+      options: [
+        'The street becomes wider and tolerates more margin violations (higher bias, lower variance)',
+        'The street becomes razor-thin and tries to classify every outlier',
+        'The model switches to logistic regression',
+        'Support vectors are deleted',
+      ],
+      correct: 0,
+      explanation:
+        'A small C lowers the penalty for margin violations, allowing a wider, calmer street that resists outliers.',
+    },
+    {
+      id: 5,
+      q: 'What loss function does Soft Margin SVM use to penalise points on the wrong side of the margin?',
+      options: [
+        'Mean Squared Error',
+        'Hinge Loss: max(0, 1 - y * (w^T x + b))',
+        'Binary Cross-Entropy',
+        'Absolute Error',
+      ],
+      correct: 1,
+      explanation:
+        'Hinge loss is 0 for points safely outside the margin (y*(w^T x + b) >= 1) and grows linearly for violations.',
+    },
+  ],
+  13: [
+    {
+      id: 1,
+      q: 'Why do we need the Kernel Trick in SVMs?',
+      options: [
+        'To speed up linear regression',
+        'To separate non-linearly separable data without explicitly computing high-dimensional feature coordinates',
+        'To remove all support vectors',
+        'To convert regression into clustering',
+      ],
+      correct: 1,
+      explanation:
+        'Kernels compute dot products in a higher-dimensional space directly from the original 2D/3D points, saving massive computation.',
+    },
+    {
+      id: 2,
+      q: 'What does a kernel function K(x_i, x_j) actually compute?',
+      options: [
+        'The Euclidean distance between x_i and x_j',
+        'The dot product phi(x_i)^T phi(x_j) in a transformed feature space',
+        'The average of all features',
+        'The probability of class 1',
+      ],
+      correct: 1,
+      explanation:
+        'A valid kernel returns the inner product in the mapped feature space without ever constructing the vector phi(x) explicitly.',
+    },
+    {
+      id: 3,
+      q: 'Which kernel is best suited for concentric circles or complex curved boundaries?',
+      options: [
+        'Linear Kernel',
+        'RBF (Gaussian) Kernel',
+        'Zero Kernel',
+        'Identity Matrix',
+      ],
+      correct: 1,
+      explanation:
+        'The RBF kernel measures local similarity exp(-gamma * ||x_i - x_j||^2), easily wrapping around circles and islands.',
+    },
+    {
+      id: 4,
+      q: 'In the RBF kernel K(x, z) = exp(-gamma * ||x - z||^2), what happens if gamma is set too large?',
+      options: [
+        'The boundary becomes a straight line',
+        'Each point only influences its immediate neighborhood, creating tight islands and overfitting',
+        'The model underfits with high bias',
+        'Training accuracy drops to 0%',
+      ],
+      correct: 1,
+      explanation:
+        'Large gamma makes the Gaussian bell very narrow, causing the boundary to hug individual training points (high variance / overfitting).',
+    },
+    {
+      id: 5,
+      q: 'How does the Polynomial kernel K(x, z) = (x^T z + c)^d behave when d = 1 and c = 0?',
+      options: [
+        'It becomes the RBF kernel',
+        'It reduces to the standard Linear kernel',
+        'It becomes undefined',
+        'It always gives 100% accuracy',
+      ],
+      correct: 1,
+      explanation:
+        'With d = 1 and c = 0, (x^T z + 0)^1 = x^T z, which is the exact linear dot product.',
+    },
+  ],
 };
 
 export default function ChapterQuiz({ chapter }: { chapter: number }) {

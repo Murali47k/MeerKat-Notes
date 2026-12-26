@@ -1,0 +1,55 @@
+---
+title: "The Kernel Trick & Non-Linear SVMs"
+description: How the kernel trick separates non-linear data without explicit high-dimensional coordinates, comparing Linear, Polynomial, and RBF kernels interactively.
+order: 13
+readingTime: 10
+---
+
+import KernelTrickPlot from '../../../../components/notebooks/mathematics-ml/13-kernel-trick/KernelTrickPlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. The Problem: When a Straight Line Cannot Separate Data
+
+In [Chapter 12](/MeerKat-Notes/notebooks/mathematics-ml/12-svm-margin), our SVM drew a straight line. What if your data forms **concentric circles** (one class inside, the other surrounding it) or an **XOR** pattern? No straight line in 2D can separate them!
+
+One idea is to lift the 2D points $(x_1, x_2)$ into 3D by adding a new feature $z = x_1^2 + x_2^2$. Suddenly, the inner circle sits at the bottom of a bowl and the outer ring floats above it, so a flat plane can slice right between them!
+
+**The catch:** Lifting data into very high dimensions (say, 10,000D or infinite-D) is slow and memory-heavy.
+
+---
+
+## 2. What is the Kernel Trick?
+
+In SVM's math, data points only ever appear inside **dot products**: $\phi(\mathbf{x}_i)^\top \phi(\mathbf{x}_j)$.
+
+A **Kernel Function** $K(\mathbf{x}_i, \mathbf{x}_j)$ is a mathematical shortcut that computes that exact high-dimensional dot product **directly from the original 2D points**, without ever creating the high-dimensional vectors!
+
+$$K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i)^\top \phi(\mathbf{x}_j)$$
+
+---
+
+## 3. Common Kernels Compared
+
+| Kernel | Formula | What it does |
+|---|---|---|
+| **Linear** | $K(\mathbf{x}, \mathbf{z}) = \mathbf{x}^\top \mathbf{z}$ | Standard flat hyperplane (no transformation) |
+| **Polynomial** | $K(\mathbf{x}, \mathbf{z}) = (\mathbf{x}^\top \mathbf{z} + c)^d$ | Curves the boundary up to degree $d$ |
+| **RBF (Gaussian)** | $K(\mathbf{x}, \mathbf{z}) = \exp(-\gamma \|\mathbf{x} - \mathbf{z}\|^2)$ | Measures local similarity; wraps smoothly around circles and islands |
+
+### Understanding $\gamma$ in the RBF Kernel
+- **Small $\gamma$:** Wide, smooth influence (can underfit if too small).
+- **Large $\gamma$:** Each point only influences its immediate neighbors, creating tight islands around training points (risks overfitting).
+
+---
+
+## 4. Interactive Kernel Explorer
+
+Switch between **Circles** and **XOR**, then test **Linear**, **Polynomial**, and **RBF** kernels below to see how each shapes the decision boundary:
+
+<KernelTrickPlot client:visible />
+
+---
+
+## 5. Checkpoint Exercises
+
+<ChapterQuiz chapter={13} client:visible />

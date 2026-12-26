@@ -17,6 +17,8 @@
     "08-logistic-regression-intro",
     "09-logistic-regression-training",
     "10-classification-evaluation",
-    "11-roc-auc-pr-curves"
+    "11-roc-auc-pr-curves",
+    "12-svm-margin",
+    "13-kernel-trick"
   ]
 }

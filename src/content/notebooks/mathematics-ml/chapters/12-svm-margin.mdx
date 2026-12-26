@@ -1,0 +1,102 @@
+---
+title: "Support Vector Machines (SVM): Margins & Math"
+description: Understanding maximum margin classification, support vectors, soft margin (C), Hinge loss, and a clean NumPy implementation.
+order: 12
+readingTime: 10
+---
+
+import SvmMarginPlot from '../../../../components/notebooks/mathematics-ml/12-svm-margin/SvmMarginPlot.tsx';
+import CodeExample from '../../../../components/CodeExample.astro';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Intuition: Widening the Street
+
+In Logistic Regression, any line that separates the two classes can work. **Support Vector Machines (SVM)** ask a sharper question: *which separating line is the safest?*
+
+Imagine the decision boundary as the center line of a **street** separating two neighborhoods (`+1` and `-1`). SVM tries to make that street (**margin**) as **wide as possible** without hitting any houses.
+
+The few points sitting right on the edges of the street are called **Support Vectors**. Remarkably, if you delete all other points far away from the street, the SVM boundary does not move at all!
+
+---
+
+## 2. The Mathematics (Made Simple)
+
+For class labels $y^{(i)} \in \{-1, +1\}$, we define the center line and the two street edges:
+- **Center line (Decision Boundary):** $\mathbf{w}^\top \mathbf{x} + b = 0$
+- **Positive edge:** $\mathbf{w}^\top \mathbf{x} + b = +1$
+- **Negative edge:** $\mathbf{w}^\top \mathbf{x} + b = -1$
+
+The distance between the two edges (the **margin width**) is:
+
+$$\text{Margin Width} = \frac{2}{\|\mathbf{w}\|}$$
+
+To make the street as wide as possible, we want $\|\mathbf{w}\|$ to be as **small** as possible. For clean math, we minimise $\frac{1}{2}\|\mathbf{w}\|^2$ subject to every point staying outside the street:
+
+$$y^{(i)}(\mathbf{w}^\top \mathbf{x}^{(i)} + b) \ge 1$$
+
+### Soft Margin & Hinge Loss
+
+Real data often has noisy points or outliers. A **Soft Margin SVM** allows some points to step inside the street, paying a **Hinge Loss** penalty controlled by hyperparameter $C$:
+
+$$J(\mathbf{w}, b) = \frac{1}{2}\|\mathbf{w}\|^2 + C \sum_{i=1}^{m} \max\left(0,\ 1 - y^{(i)}(\mathbf{w}^\top \mathbf{x}^{(i)} + b)\right)$$
+
+- **Small $C$:** Wide, relaxed street (tolerates outliers, lower variance).
+- **Large $C$:** Narrow, strict street (fewer margin violations, risk of overfitting).
+
+---
+
+## 3. Interactive Margin Explorer
+
+Adjust $C$ and toggle the outlier below to see how Support Vectors (ringed in amber) control the street:
+
+<SvmMarginPlot client:visible />
+
+---
+
+## 4. Python Implementation from Scratch
+
+<CodeExample title="linear_svm.py" language="python">
+
+```python
+import numpy as np
+
+class LinearSVM:
+    """Soft-Margin Linear SVM trained with Subgradient Descent."""
+    def __init__(self, learning_rate: float = 0.001, C: float = 1.0, n_iters: int = 1000):
+        self.lr = learning_rate
+        self.C = C
+        self.n_iters = n_iters
+        self.w = None
+        self.b = 0.0
+
+    def fit(self, X: np.ndarray, y: np.ndarray):
+        # Convert labels {0, 1} -> {-1, +1}
+        y_svm = np.where(y <= 0, -1, 1)
+        n_samples, n_features = X.shape
+        self.w = np.zeros(n_features)
+        self.b = 0.0
+
+        for _ in range(self.n_iters):
+            for idx, x_i in enumerate(X):
+                condition = y_svm[idx] * (np.dot(x_i, self.w) + self.b) >= 1
+                if condition:
+                    # Outside margin: only shrink w
+                    self.w -= self.lr * self.w
+                else:
+                    # Inside margin or misclassified: apply Hinge gradient
+                    self.w -= self.lr * (self.w - self.C * y_svm[idx] * x_i)
+                    self.b += self.lr * self.C * y_svm[idx]
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        approx = np.dot(X, self.w) + self.b
+        return np.where(approx >= 0, 1, 0)
+```
+
+</CodeExample>
+
+---
+
+## 5. Checkpoint Exercises
+
+<ChapterQuiz chapter={12} client:visible />
