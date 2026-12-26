@@ -1,0 +1,61 @@
+---
+title: Classification Evaluation
+description: Understanding the Confusion Matrix, Accuracy, Precision, Recall, and F1-Score with interactive visualisations.
+order: 10
+readingTime: 10
+---
+
+import ConfusionMatrixPlot from '../../../../components/notebooks/mathematics-ml/10-classification-evaluation/ConfusionMatrixPlot.tsx';
+import FBetaPlot from '../../../../components/notebooks/mathematics-ml/10-classification-evaluation/FBetaPlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. The Confusion Matrix
+
+When evaluating a binary classifier (`1 = Positive`, `0 = Negative`), a single score rarely tells the whole story. A **Confusion Matrix** breaks down every prediction into four simple buckets:
+
+- **True Positive (TP):** Predicted `1`, and it was actually `1` (correct alarm).
+- **False Positive (FP):** Predicted `1`, but it was actually `0` (false alarm).
+- **False Negative (FN):** Predicted `0`, but it was actually `1` (missed case).
+- **True Negative (TN):** Predicted `0`, and it was actually `0` (correctall-clear).
+
+---
+
+## 2. Accuracy, Precision, and Recall
+
+Using those four counts, we define three core metrics:
+
+- **Accuracy:** Overall, how often is the model right?
+  $$\text{Accuracy} = \frac{TP + TN}{TP + FP + FN + TN}$$
+- **Precision:** When the model predicts Positive, how often is it right? (Focuses on avoiding false alarms.)
+  $$\text{Precision} = \frac{TP}{TP + FP}$$
+- **Recall:** Out of all actual Positives, how many did the model catch? (Focuses on not missing real cases.)
+  $$\text{Recall} = \frac{TP}{TP + FN}$$
+
+### Interactive Confusion Matrix Explorer
+
+Click **Precision**, **Recall**, **Accuracy**, or **F1-Score** below to light up the exact cells used and see the live calculation on the right:
+
+<ConfusionMatrixPlot client:visible />
+
+---
+
+## 3. F1-Score and the $F_\beta$ Tradeoff
+
+Often you want a single number that balances Precision and Recall. The **F1-Score** is their **harmonic mean**:
+
+$$F_1 = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$$
+
+Why harmonic mean instead of a simple average? Because if either Precision or Recall is terrible (say `1.0` and `0.02`), a simple average gives `0.51`, whereas $F_1$ drops to `0.04`, exposing the weak link!
+
+More generally, the **$F_\beta$-Score** lets you choose which metric matters more:
+- **$\beta < 1$ (e.g., $F_{0.5}$):** Weights **Precision** more (good for spam filters where false alarms annoy users).
+- **$\beta = 1$ ($F_1$):** Equal weight to Precision and Recall.
+- **$\beta > 1$ (e.g., $F_2$):** Weights **Recall** more (good for cancer screening where missing a positive is dangerous).
+
+<FBetaPlot client:visible />
+
+---
+
+## 4. Checkpoint Exercises
+
+<ChapterQuiz chapter={10} client:visible />

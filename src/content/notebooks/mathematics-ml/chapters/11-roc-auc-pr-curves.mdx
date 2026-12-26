@@ -1,0 +1,65 @@
+---
+title: "ROC, AUC & Precision-Recall Curves"
+description: Specificity, Sensitivity, why single metrics fail on skewed datasets, and how ROC-AUC and Precision-Recall curves evaluate classifiers across all thresholds.
+order: 11
+readingTime: 10
+---
+
+import RocPrPlot from '../../../../components/notebooks/mathematics-ml/11-roc-auc-pr-curves/RocPrPlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Why Trusting Accuracy, Precision, or Recall Alone is Bad
+
+Suppose you are building a fraud detector on a **skewed dataset**: out of `1,000` transactions, `990` are legitimate (`0`) and only `10` are fraud (`1`).
+
+A completely useless model that predicts **"Not Fraud" (`0`) for every single transaction** gets:
+- **Accuracy:** `990 / 1000 = 99%` (looks amazing, yet catches **0%** of fraud!)
+- **Recall:** `0%`
+
+On the flip side, you can game **Precision** or **Recall** alone by simply moving your probability threshold $\tau$:
+- Set $\tau = 0.99$: you only flag 1 super-obvious fraud case, getting **100% Precision** while missing 90% of fraud!
+- Set $\tau = 0.01$: you flag everyone, getting **100% Recall** while drowning in false alarms!
+
+That is why we need **threshold-independent curves** that evaluate the model across *every* possible threshold $\tau \in [0, 1]$.
+
+---
+
+## 2. Sensitivity and Specificity
+
+Before plotting those curves, here are two classic medical-testing terms:
+
+- **Sensitivity (Recall / True Positive Rate, TPR):** How well the model catches actual positives.
+  $$\text{Sensitivity (TPR)} = \frac{TP}{TP + FN}$$
+- **Specificity (True Negative Rate, TNR):** How well the model avoids false alarms on actual negatives.
+  $$\text{Specificity (TNR)} = \frac{TN}{TN + FP}$$
+- **False Positive Rate (FPR):** The flip side of Specificity: $\text{FPR} = 1 - \text{Specificity} = \frac{FP}{TN + FP}$.
+
+---
+
+## 3. ROC Curve and AUC
+
+The **ROC (Receiver Operating Characteristic) Curve** plots **Sensitivity (TPR)** on the y-axis against **False Positive Rate (1 - Specificity)** on the x-axis as you sweep the threshold $\tau$ from `1` down to `0`.
+
+- **Diagonal dashed line:** Random guessing (`AUC = 0.5`).
+- **Top-left corner:** Perfect classifier (`TPR = 1, FPR = 0`, `AUC = 1.0`).
+- **AUC (Area Under the Curve):** A single number in `[0.5, 1.0]` measuring how well the model ranks positives higher than negatives overall.
+
+---
+
+## 4. Precision-Recall (PR) Curve
+
+On heavily **skewed datasets** (like 1% fraud or 5% disease), the ROC curve can look overly optimistic because `TN` is huge, keeping `FPR` tiny even when there are many false positives.
+
+The **Precision-Recall (PR) Curve** plots **Precision** vs **Recall** across all thresholds. Neither metric uses `TN`, so the PR curve stays honest about how well the model handles the rare positive class.
+
+### Interactive Explorer: Balanced vs Skewed Datasets
+
+Toggle between **Balanced (50/50)** and **Skewed (5% Pos)** below, then slide the threshold $\tau$ to watch Accuracy stay misleadingly high on the skewed dataset while Precision and Recall tell the real story:
+
+<RocPrPlot client:visible />
+
+---
+
+## 5. Checkpoint Exercises
+
+<ChapterQuiz chapter={11} client:visible />

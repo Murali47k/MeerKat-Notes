@@ -605,6 +605,140 @@ const QUIZZES: Record<number, MCQQuestion[]> = {
         'Clipping keeps exp(−z) and log(p) finite and numerically stable during training.',
     },
   ],
+  10: [
+    {
+      id: 1,
+      q: 'In a confusion matrix, which two cells are used to compute Precision?',
+      options: [
+        'TP and FN',
+        'TP and FP',
+        'TN and FP',
+        'TP and TN',
+      ],
+      correct: 1,
+      explanation:
+        'Precision = TP / (TP + FP). It measures how many of the model’s positive predictions were actually positive.',
+    },
+    {
+      id: 2,
+      q: 'Which metric answers: "Of all the actual positive cases, how many did the model catch?"',
+      options: [
+        'Accuracy',
+        'Precision',
+        'Recall',
+        'Specificity',
+      ],
+      correct: 2,
+      explanation:
+        'Recall = TP / (TP + FN) measures the fraction of actual positives that were correctly identified.',
+    },
+    {
+      id: 3,
+      q: 'Why does F1-score use the harmonic mean of Precision and Recall instead of a simple average?',
+      options: [
+        'Harmonic mean is always larger than the simple average',
+        'Harmonic mean heavily penalises extreme imbalance, so both Precision and Recall must be high for F1 to be high',
+        'Simple average cannot be computed on percentages',
+        'Harmonic mean ignores True Positives',
+      ],
+      correct: 1,
+      explanation:
+        'If Precision = 1.0 and Recall = 0.02, a simple average is 0.51, whereas F1 is only ~0.04, exposing the poor recall.',
+    },
+    {
+      id: 4,
+      q: 'In the F_beta score, when should you choose beta = 2 (F2-score) instead of beta = 1?',
+      options: [
+        'When False Positives are much more costly than False Negatives',
+        'When Recall is more important than Precision (missing a positive is very costly)',
+        'When the dataset has no negative examples',
+        'When you want to ignore Recall completely',
+      ],
+      correct: 1,
+      explanation:
+        'beta > 1 gives more weight to Recall, which is ideal in medical screening or fraud detection where missing a positive is costly.',
+    },
+    {
+      id: 5,
+      q: 'If a spam filter has 95% Precision and 60% Recall, what does the 95% Precision mean?',
+      options: [
+        '95% of all emails in the inbox are spam',
+        '95% of emails flagged as spam by the filter are truly spam',
+        'The filter catches 95% of all spam emails',
+        'Only 5% of all emails are misclassified',
+      ],
+      correct: 1,
+      explanation:
+        'Precision focuses on the predicted positives: 95% of the emails the filter marked as spam were actually spam.',
+    },
+  ],
+  11: [
+    {
+      id: 1,
+      q: 'On a skewed dataset with 990 healthy patients and 10 sick patients, a model that predicts "healthy" for everyone gets:',
+      options: [
+        '1% Accuracy and 100% Recall',
+        '99% Accuracy and 0% Recall',
+        '50% Accuracy and 50% Precision',
+        '100% F1-Score',
+      ],
+      correct: 1,
+      explanation:
+        'Predicting all negatives gets 990/1000 = 99% accuracy, but catches 0 of the 10 sick patients (0% Recall).',
+    },
+    {
+      id: 2,
+      q: 'What is Specificity (True Negative Rate)?',
+      options: [
+        'TP / (TP + FN)',
+        'TN / (TN + FP)',
+        'TP / (TP + FP)',
+        'FP / (TN + FP)',
+      ],
+      correct: 1,
+      explanation:
+        'Specificity = TN / (TN + FP) measures how well the model correctly identifies actual negatives.',
+    },
+    {
+      id: 3,
+      q: 'What does an ROC curve plot?',
+      options: [
+        'Precision vs Recall across all thresholds',
+        'True Positive Rate (Sensitivity) vs False Positive Rate (1 - Specificity) across all thresholds',
+        'Accuracy vs Loss over training epochs',
+        'F1-score vs beta',
+      ],
+      correct: 1,
+      explanation:
+        'The ROC curve traces TPR (Sensitivity) against FPR (1 - Specificity) as the classification threshold varies from 1 down to 0.',
+    },
+    {
+      id: 4,
+      q: 'What does an ROC-AUC score of 0.5 mean?',
+      options: [
+        'A perfect classifier',
+        'The model is no better than random guessing',
+        'The model has 50% Precision on every dataset',
+        'The dataset is 50% positive',
+      ],
+      correct: 1,
+      explanation:
+        'An AUC of 0.5 corresponds to the diagonal random-guessing line; 1.0 is a perfect ranking.',
+    },
+    {
+      id: 5,
+      q: 'Why is the Precision-Recall (PR) curve often preferred over the ROC curve on heavily skewed datasets?',
+      options: [
+        'PR curves ignore True Negatives, so a huge number of easy negatives cannot hide poor positive-class performance',
+        'PR curves always give higher scores than ROC curves',
+        'ROC curves cannot be plotted for binary classification',
+        'PR curves do not depend on the threshold',
+      ],
+      correct: 0,
+      explanation:
+        'Because Precision = TP / (TP + FP) and Recall = TP / (TP + FN) do not use TN, the PR curve stays honest when negatives vastly outnumber positives.',
+    },
+  ],
 };
 
 export default function ChapterQuiz({ chapter }: { chapter: number }) {
