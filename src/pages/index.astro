@@ -15,6 +15,15 @@ const notes = notebooks.map((nb) => ({
   chaptersCount: nb.chapters.length,
   url: withBase(`/notebooks/${nb.slug}`),
   level: nb.level,
+  chapters: nb.chapters.map((ch) => ({
+    id: ch.id,
+    title: ch.title,
+    description: ch.description,
+    url: ch.url,
+    order: ch.order,
+    notebookTitle: nb.title,
+    searchText: `${ch.title} ${ch.description} ${ch.entry.body ?? ''}`.toLowerCase(),
+  })),
 }));
 ---
 

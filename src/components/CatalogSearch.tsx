@@ -1,5 +1,15 @@
 import React, { useState, useMemo } from 'react';
 
+export interface ChapterSearchItem {
+  id: string;
+  title: string;
+  description: string;
+  url: string;
+  order: number;
+  notebookTitle: string;
+  searchText: string;
+}
+
 export interface NoteItem {
   id: string;
   slug: string;
@@ -10,6 +20,7 @@ export interface NoteItem {
   chaptersCount?: number;
   url: string;
   level?: string;
+  chapters?: ChapterSearchItem[];
 }
 
 interface Props {
@@ -19,20 +30,35 @@ interface Props {
 export default function CatalogSearch({ initialNotes }: Props) {
   const [query, setQuery] = useState('');
 
+  const q = query.trim().toLowerCase();
+
   const filteredNotes = useMemo(() => {
-    const q = query.trim().toLowerCase();
     if (!q) return initialNotes;
 
     return initialNotes.filter((note) => {
-      return (
+      const noteMatch =
         note.title.toLowerCase().includes(q) ||
         note.description.toLowerCase().includes(q) ||
         note.author.toLowerCase().includes(q) ||
         note.type.toLowerCase().includes(q) ||
-        (note.level && note.level.toLowerCase().includes(q))
-      );
+        (note.level && note.level.toLowerCase().includes(q));
+      const chapterMatch = note.chapters?.some((ch) => ch.searchText.includes(q));
+      return noteMatch || chapterMatch;
     });
-  }, [initialNotes, query]);
+  }, [initialNotes, q]);
+
+  const matchingChapters = useMemo(() => {
+    if (!q) return [];
+    const results: ChapterSearchItem[] = [];
+    for (const note of initialNotes) {
+      for (const ch of note.chapters || []) {
+        if (ch.searchText.includes(q)) {
+          results.push(ch);
+        }
+      }
+    }
+    return results;
+  }, [initialNotes, q]);
 
   return (
     <div className="w-full">
@@ -162,7 +188,7 @@ export default function CatalogSearch({ initialNotes }: Props) {
           </div>
         ))}
 
-        {filteredNotes.length === 0 && (
+        {filteredNotes.length === 0 && matchingChapters.length === 0 && (
           <div className="text-center py-14 bg-white rounded-xl border border-dashed border-slate-300">
             <p className="font-mono text-sm text-slate-400">No notes found matching "{query}"</p>
             <button
@@ -174,6 +200,51 @@ export default function CatalogSearch({ initialNotes }: Props) {
           </div>
         )}
       </div>
+
+      {/* Matching Chapters Section (shown when searching) */}
+      {q && matchingChapters.length > 0 && (
+        <div className="mt-10">
+          <div className="flex items-center justify-between mb-4 text-xs font-mono tracking-wider text-slate-500 uppercase font-semibold">
+            <span className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
+              MATCHING CHAPTERS
+            </span>
+            <span className="text-slate-400 font-normal">
+              {matchingChapters.length} {matchingChapters.length === 1 ? 'CHAPTER' : 'CHAPTERS'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3">
+            {matchingChapters.map((ch) => (
+              <a
+                key={ch.id}
+                href={ch.url}
+                className="group flex items-center justify-between gap-4 p-4 rounded-xl bg-white border border-slate-200 hover:border-blue-400 hover:shadow-xs transition-all"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 mb-1">
+                    <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">
+                      Ch {String(ch.order).padStart(2, '0')}
+                    </span>
+                    <span className="truncate">{ch.notebookTitle}</span>
+                  </div>
+                  <h4 className="text-sm font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                    {ch.title}
+                  </h4>
+                  {ch.description && (
+                    <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">
+                      {ch.description}
+                    </p>
+                  )}
+                </div>
+                <span className="shrink-0 font-mono text-xs text-blue-600 group-hover:translate-x-0.5 transition-transform">
+                  Read →
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
