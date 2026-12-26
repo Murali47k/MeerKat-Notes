@@ -49,15 +49,57 @@ export default function CatalogSearch({ initialNotes }: Props) {
 
   const matchingChapters = useMemo(() => {
     if (!q) return [];
-    const results: ChapterSearchItem[] = [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const scored: { ch: ChapterSearchItem; score: number }[] = [];
+
     for (const note of initialNotes) {
       for (const ch of note.chapters || []) {
-        if (ch.searchText.includes(q)) {
-          results.push(ch);
+        const titleLower = ch.title.toLowerCase();
+        const descLower = ch.description.toLowerCase();
+        const bodyLower = ch.searchText;
+
+        let score = 0;
+        let matchedTokens = 0;
+
+        if (titleLower.includes(q)) score += 100;
+        if (descLower.includes(q)) score += 40;
+
+        for (const tok of tokens) {
+          let tokMatched = false;
+          if (titleLower.includes(tok)) {
+            score += 30;
+            tokMatched = true;
+          }
+          if (descLower.includes(tok)) {
+            score += 15;
+            tokMatched = true;
+          }
+          // Count occurrences in full text
+          let count = 0;
+          let pos = bodyLower.indexOf(tok);
+          while (pos !== -1 && count < 20) {
+            count++;
+            pos = bodyLower.indexOf(tok, pos + tok.length);
+          }
+          if (count > 0) {
+            score += 4 * Math.log(1 + count);
+            tokMatched = true;
+          }
+          if (tokMatched) matchedTokens++;
+        }
+
+        if (matchedTokens === tokens.length && tokens.length > 1) {
+          score += 25;
+        }
+
+        if (score > 0) {
+          scored.push({ ch, score });
         }
       }
     }
-    return results;
+
+    scored.sort((a, b) => b.score - a.score || a.ch.order - b.ch.order);
+    return scored.map((s) => s.ch);
   }, [initialNotes, q]);
 
   return (
