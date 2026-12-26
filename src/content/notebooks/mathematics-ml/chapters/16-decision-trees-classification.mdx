@@ -1,0 +1,53 @@
+---
+title: "Decision Trees: Classification"
+description: How decision trees split data using Gini Impurity, Entropy, and Information Gain, with an interactive step-by-step 3-class tree builder.
+order: 16
+readingTime: 10
+---
+
+import DecisionTreeClassifierPlot from '../../../../components/notebooks/mathematics-ml/16-decision-trees-classification/DecisionTreeClassifierPlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Intuition: Playing 20 Questions
+
+A **Decision Tree** classifies data by asking a sequence of simple yes/no questions (like `x1 <= 3.2?`). Each question splits the data into two cleaner groups until the leaves are as pure as possible.
+
+To decide *which* question to ask first, the tree measures how "mixed up" (**impure**) each node is, and picks the split that cleans it up the most.
+
+---
+
+## 2. Gini Impurity vs Entropy
+
+Both **Gini Impurity** and **Entropy** equal `0` when a node is pure (all one class) and reach their maximum when classes are equally mixed:
+
+- **Gini Impurity:**
+  $$\text{Gini} = 1 - \sum_{c=1}^{C} p_c^2$$
+  Fast to compute (no logarithms), ranges from `0` to `0.5` for 2 classes (and up to `0.67` for 3 classes).
+
+- **Entropy:**
+  $$\text{Entropy} = -\sum_{c=1}^{C} p_c \log_2(p_c)$$
+  Measures information uncertainty in bits, ranges from `0` to `1.0` for 2 classes (and up to `1.58` for 3 classes).
+
+---
+
+## 3. Information Gain
+
+When a parent node splits into Left ($L$) and Right ($R$) children, **Information Gain (IG)** measures how much impurity dropped:
+
+$$\text{IG} = \text{Impurity}(\text{Parent}) - \left(\frac{n_L}{n}\text{Impurity}(L) + \frac{n_R}{n}\text{Impurity}(R)\right)$$
+
+At every step, the tree tests all candidate thresholds and picks the split with the **highest Information Gain**.
+
+---
+
+## 4. Interactive 3-Class Tree Builder (Max Depth 3)
+
+Click **Next Depth** below to grow the tree one level at a time. Switch between **Entropy** and **Gini Impurity** to see how each node's impurity and **Information Gain (IG)** update:
+
+<DecisionTreeClassifierPlot client:visible />
+
+---
+
+## 5. Checkpoint Exercises
+
+<ChapterQuiz chapter={16} client:visible />

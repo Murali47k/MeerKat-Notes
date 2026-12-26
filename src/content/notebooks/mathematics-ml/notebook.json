@@ -21,6 +21,8 @@
     "12-svm-margin",
     "13-kernel-trick",
     "14-knn",
-    "15-naive-bayes"
+    "15-naive-bayes",
+    "16-decision-trees-classification",
+    "17-decision-trees-regression"
   ]
 }

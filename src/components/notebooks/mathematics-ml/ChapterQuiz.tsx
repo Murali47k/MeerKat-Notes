@@ -1007,6 +1007,140 @@ const QUIZZES: Record<number, MCQQuestion[]> = {
         'Text classification has thousands of word features, and Naive Bayes trains in a single linear pass over the counts.',
     },
   ],
+  16: [
+    {
+      id: 1,
+      q: 'What does Impurity (Gini or Entropy) equal for a "pure" node where all samples belong to one class?',
+      options: [
+        '1.0',
+        '0.0',
+        '0.5',
+        'Infinity',
+      ],
+      correct: 1,
+      explanation:
+        'When 100% of samples belong to a single class, there is zero uncertainty, so both Gini Impurity and Entropy equal 0.',
+    },
+    {
+      id: 2,
+      q: 'How does a Decision Tree choose the best feature and threshold to split a node?',
+      options: [
+        'It picks the split that gives the highest Information Gain (largest drop in impurity)',
+        'It picks a feature completely at random',
+        'It always splits on the first column',
+        'It minimises the number of training samples',
+      ],
+      correct: 0,
+      explanation:
+        'At each node, the tree tests candidate splits and picks the one that maximises Information Gain.',
+    },
+    {
+      id: 3,
+      q: 'How do Gini Impurity and Entropy differ in practice?',
+      options: [
+        'Gini is faster to compute (no logarithm) and ranges up to 0.5 for 2 classes, while Entropy uses log2 and ranges up to 1.0',
+        'Entropy can only be used for regression',
+        'Gini always builds trees twice as deep',
+        'Entropy ignores class probabilities',
+      ],
+      correct: 0,
+      explanation:
+        'Both measure node impurity similarly, though Gini avoids computing logarithms and slightly favors isolating the most frequent class.',
+    },
+    {
+      id: 4,
+      q: 'What happens if you let a Decision Tree grow with no max_depth limit until every leaf is pure?',
+      options: [
+        'It underfits with high bias',
+        'It memorises noise in the training data and overfits (high variance)',
+        'It turns into a linear classifier',
+        'Information gain becomes negative',
+      ],
+      correct: 1,
+      explanation:
+        'An unconstrained tree creates tiny leaves for individual noisy points, leading to severe overfitting.',
+    },
+    {
+      id: 5,
+      q: 'In a 3-class node with counts [4, 4, 4], which statement is true?',
+      options: [
+        'Impurity is at its maximum because all 3 classes are equally mixed',
+        'Impurity is 0',
+        'Information gain is 0 for any future split',
+        'The node is already a pure leaf',
+      ],
+      correct: 0,
+      explanation:
+        'A uniform mix across all classes has the highest possible uncertainty/impurity.',
+    },
+  ],
+  17: [
+    {
+      id: 1,
+      q: 'In a Regression Tree, what value does a leaf node predict for any point landing in it?',
+      options: [
+        'The majority class label',
+        'The mean (average) target value y of the training points in that leaf',
+        'Always 0',
+        'A straight linear regression line',
+      ],
+      correct: 1,
+      explanation:
+        'Regression trees output piecewise-constant predictions equal to the sample mean of each leaf.',
+    },
+    {
+      id: 2,
+      q: 'What criterion does a Regression Tree use to choose each split?',
+      options: [
+        'Maximising Gini Impurity',
+        'Maximising Variance / MSE Reduction',
+        'Maximising Hinge Loss',
+        'Minimising Cosine Similarity',
+      ],
+      correct: 1,
+      explanation:
+        'Instead of Gini or Entropy, regression trees pick the split that reduces the weighted MSE (variance) of the children the most.',
+    },
+    {
+      id: 3,
+      q: 'What does Cost-Complexity Pruning (alpha) do?',
+      options: [
+        'It adds a penalty alpha * |T| for the number of leaves, pruning splits that do not reduce MSE enough',
+        'It forces the tree to grow deeper',
+        'It standardises all input features',
+        'It converts MSE into Entropy',
+      ],
+      correct: 0,
+      explanation:
+        'Cost-complexity pruning balances accuracy and tree size: if a split reduces error by less than alpha, it is pruned away.',
+    },
+    {
+      id: 4,
+      q: 'As you increase the pruning parameter alpha from 0 to a large value, what happens to the tree?',
+      options: [
+        'The number of leaves increases',
+        'The number of leaves decreases (simpler tree, higher bias, lower variance)',
+        'Test MSE always drops to 0',
+        'The tree becomes non-binary',
+      ],
+      correct: 1,
+      explanation:
+        'Larger alpha penalises extra leaves more heavily, trimming the tree back toward a simpler model.',
+    },
+    {
+      id: 5,
+      q: 'Why can a single Regression Tree NOT extrapolate smoothly outside the range of training x values?',
+      options: [
+        'Because its predictions are flat horizontal steps equal to the boundary leaf means',
+        'Because it uses the sigmoid function',
+        'Because it requires gradient descent',
+        'Because MSE is non-convex',
+      ],
+      correct: 0,
+      explanation:
+        'Any x beyond the outermost split simply falls into the edge leaf and receives that leaf’s constant mean.',
+    },
+  ],
 };
 
 export default function ChapterQuiz({ chapter }: { chapter: number }) {

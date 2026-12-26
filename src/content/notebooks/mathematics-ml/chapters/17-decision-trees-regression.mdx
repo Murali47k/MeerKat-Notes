@@ -1,0 +1,52 @@
+---
+title: "Decision Trees: Regression & Pruning"
+description: Variance reduction, MSE splitting, piecewise-constant predictions, and cost-complexity pruning with an interactive explorer.
+order: 17
+readingTime: 10
+---
+
+import DecisionTreeRegressionPlot from '../../../../components/notebooks/mathematics-ml/17-decision-trees-regression/DecisionTreeRegressionPlot.tsx';
+import ChapterQuiz from '../../../../components/notebooks/mathematics-ml/ChapterQuiz.tsx';
+
+## 1. Regression Trees: Predicting Numbers
+
+A **Regression Tree** works just like a classification tree, except the target $y$ is continuous. Instead of predicting a class label, each leaf predicts the **average ($\bar{y}$)** of the training points inside that leaf.
+
+Visually, this turns the prediction into a **piecewise-constant staircase** of flat horizontal steps.
+
+---
+
+## 2. Splitting Criterion: Variance / MSE Reduction
+
+Since there are no class probabilities, Gini and Entropy do not apply. Instead, a regression tree measures impurity using **Mean Squared Error (Variance)**:
+
+$$\text{MSE}(\text{Node}) = \frac{1}{n} \sum_{i=1}^{n} (y^{(i)} - \bar{y})^2$$
+
+At each node, the tree picks the split that gives the **largest MSE reduction**:
+
+$$\text{Reduction} = \text{MSE}(\text{Parent}) - \left(\frac{n_L}{n}\text{MSE}(L) + \frac{n_R}{n}\text{MSE}(R)\right)$$
+
+---
+
+## 3. Cost-Complexity Pruning ($\alpha$)
+
+Left unchecked, a deep regression tree will create tiny leaves for every noisy point and **overfit**. **Cost-Complexity Pruning** fixes this by adding a penalty $\alpha$ for every leaf $|T|$:
+
+$$\text{Cost}_\alpha(T) = \text{Total MSE}(T) + \alpha \cdot |T|$$
+
+- **$\alpha = 0$:** No pruning (full tree, low bias, high variance).
+- **Increasing $\alpha$:** Weak splits that do not reduce MSE by at least $\alpha$ are pruned away, producing a simpler tree that generalises better.
+
+---
+
+## 4. Interactive Pruning Explorer
+
+Adjust **Max Depth** and the **Pruning Penalty ($\alpha$)** below to watch the regression staircase simplify and see how **Test MSE** responds:
+
+<DecisionTreeRegressionPlot client:visible />
+
+---
+
+## 5. Checkpoint Exercises
+
+<ChapterQuiz chapter={17} client:visible />
