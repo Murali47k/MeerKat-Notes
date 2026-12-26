@@ -1,0 +1,90 @@
+---
+title: "Scikit-Learn Cheat Sheet"
+description: Quick reference tables of essential scikit-learn functions, key parameters, and a ready-to-use Pipeline code template.
+order: 24
+readingTime: 10
+---
+
+import CodeExample from '../../../../components/CodeExample.astro';
+
+## 1. Linear Models & SVMs
+
+| Class (`sklearn`) | Purpose | Key Parameters |
+|---|---|---|
+| `linear_model.LinearRegression` | Ordinary Least Squares regression | `fit_intercept=True` |
+| `linear_model.Ridge` | L2 regularised regression | `alpha` ($\lambda$ penalty strength) |
+| `linear_model.Lasso` | L1 regularised regression (feature selection) | `alpha`, `max_iter` |
+| `linear_model.LogisticRegression` | Binary / multiclass classification | `C` ($1/\lambda$), `penalty`, `class_weight` |
+| `svm.SVC` | Support Vector Classifier | `C`, `kernel` (`'linear'`, `'poly'`, `'rbf'`), `gamma` |
+
+---
+
+## 2. Distance, Probabilistic, Trees & Ensembles
+
+| Class (`sklearn`) | Purpose | Key Parameters |
+|---|---|---|
+| `neighbors.KNeighborsClassifier` | k-NN classification | `n_neighbors` ($k$), `weights` (`'uniform'`/`'distance'`), `metric` |
+| `naive_bayes.MultinomialNB` | Naive Bayes for word/count data | `alpha` (Laplace smoothing) |
+| `tree.DecisionTreeClassifier` | Classification tree | `criterion` (`'gini'`/`'entropy'`), `max_depth`, `ccp_alpha` |
+| `tree.DecisionTreeRegressor` | Regression tree | `criterion` (`'squared_error'`), `max_depth`, `ccp_alpha` |
+| `ensemble.RandomForestClassifier` | Bagged ensemble with random features | `n_estimators`, `max_depth`, `max_features` |
+| `ensemble.AdaBoostClassifier` | Adaptive boosting with reweighted points | `n_estimators`, `learning_rate` |
+| `ensemble.GradientBoostingClassifier` | Sequential boosting on gradients | `n_estimators`, `learning_rate`, `max_depth` |
+
+---
+
+## 3. Preprocessing, Validation & Metrics
+
+| Function / Class (`sklearn`) | Purpose | Key Parameters |
+|---|---|---|
+| `model_selection.train_test_split` | Split data into train & test sets | `test_size`, `stratify`, `random_state` |
+| `model_selection.cross_val_score` | K-fold cross-validation scores | `cv` (number of folds), `scoring` |
+| `model_selection.GridSearchCV` | Exhaustive hyperparameter search | `param_grid`, `cv`, `scoring` |
+| `model_selection.RandomizedSearchCV` | Random hyperparameter search | `param_distributions`, `n_iter`, `cv` |
+| `preprocessing.StandardScaler` | Zero mean, unit variance scaling | Fit on train only! |
+| `preprocessing.OneHotEncoder` | Encode categorical columns | `handle_unknown='ignore'` |
+| `impute.SimpleImputer` | Fill missing values | `strategy` (`'mean'`, `'median'`, `'most_frequent'`) |
+| `pipeline.Pipeline` | Chain preprocessing + model (prevents leakage) | List of `(name, step)` tuples |
+| `metrics.classification_report` | Precision, Recall, F1 per class | `y_true`, `y_pred` |
+| `metrics.roc_auc_score` | ROC-AUC score | `y_true`, `y_proba` |
+
+---
+
+## 4. End-to-End Leak-Free Template
+
+<CodeExample title="sklearn_pipeline_template.py" language="python">
+
+```python
+from sklearn.model_selection import train_test_split, GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, roc_auc_score
+
+# 1. Split FIRST to prevent data leakage
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=42
+)
+
+# 2. Wrap preprocessing + model in a Pipeline
+pipe = Pipeline([
+    ("imputer", SimpleImputer(strategy="median")),
+    ("scaler", StandardScaler()),
+    ("model", LogisticRegression(class_weight="balanced", max_iter=1000)),
+])
+
+# 3. Tune hyperparameters safely with Cross-Validation
+param_grid = {"model__C": [0.01, 0.1, 1.0, 10.0]}
+search = GridSearchCV(pipe, param_grid, cv=5, scoring="f1")
+search.fit(X_train, y_train)
+
+# 4. Evaluate ONCE on the held-out test set
+y_pred = search.predict(X_test)
+y_proba = search.predict_proba(X_test)[:, 1]
+print("Best Params:", search.best_params_)
+print("ROC-AUC:", round(roc_auc_score(y_test, y_proba), 3))
+print(classification_report(y_test, y_pred))
+```
+
+</CodeExample>

@@ -28,6 +28,8 @@
     "19-gradient-boosting",
     "20-cross-validation",
     "21-preprocessing-leakage",
-    "22-class-imbalance"
+    "22-class-imbalance",
+    "23-equation-cheat-sheet",
+    "24-sklearn-cheat-sheet"
   ]
 }

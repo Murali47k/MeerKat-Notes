@@ -1,6 +1,6 @@
-# Mathematics behind ML Algorithms: Chapters Roadmap
+# Mathematics behind ML Foundational Algorithms: Chapters Roadmap
 
-All **22 chapters** are now complete!
+All **24 chapters** are now complete!
 
 - **Ch 1:** Linear Regression: Intuition & OLS
 - **Ch 2:** Matrix Formulation & OLS in Code
@@ -24,3 +24,5 @@ All **22 chapters** are now complete!
 - **Ch 20:** Cross-Validation & Hyperparameter Tuning
 - **Ch 21:** Preprocessing & Data Leakage
 - **Ch 22:** Class Imbalance & Threshold Optimization
+- **Ch 23:** Equation Cheat Sheet
+- **Ch 24:** Scikit-Learn Cheat Sheet

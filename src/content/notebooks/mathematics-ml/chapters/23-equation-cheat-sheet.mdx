@@ -1,0 +1,72 @@
+---
+title: "Equation Cheat Sheet"
+description: A neat, section-wise reference of all core mathematical equations from Chapters 1 to 22 and what each parameter stands for.
+order: 23
+readingTime: 10
+---
+
+## 1. Linear Regression & Gradient Descent (Ch 1 to 3)
+
+| Concept | Equation | Parameters |
+|---|---|---|
+| **Hypothesis** | $\hat{y} = b_0 + b_1 x$ | $\hat{y}$: prediction, $b_0$: intercept, $b_1$: slope, $x$: input feature |
+| **MSE Cost** | $J = \frac{1}{2m}\sum_{i=1}^{m}(\hat{y}^{(i)} - y^{(i)})^2$ | $m$: number of samples, $y^{(i)}$: true target |
+| **Simple OLS Slope** | $b_1^* = \frac{\text{Cov}(x, y)}{\text{Var}(x)}$ | $\text{Cov}(x,y)$: covariance, $\text{Var}(x)$: variance of $x$ |
+| **Simple OLS Intercept** | $b_0^* = \bar{y} - b_1^*\bar{x}$ | $\bar{x}, \bar{y}$: sample means |
+| **Normal Equations** | $\boldsymbol{\beta}^* = (\mathbf{X}^\top\mathbf{X})^{-1}\mathbf{X}^\top\mathbf{y}$ | $\mathbf{X}$: design matrix (with leading `1`s), $\mathbf{y}$: target vector |
+| **$R^2$ Score** | $R^2 = 1 - \frac{SS_{\text{res}}}{SS_{\text{tot}}}$ | $SS_{\text{res}}$: residual sum of squares, $SS_{\text{tot}}$: total sum of squares |
+| **Gradient Descent** | $b_j := b_j - \alpha \frac{\partial J}{\partial b_j}$ | $\alpha$: learning rate, $\frac{\partial J}{\partial b_j}$: gradient of cost |
+
+---
+
+## 2. Regularisation & Bias-Variance (Ch 4 to 7)
+
+| Concept | Equation | Parameters |
+|---|---|---|
+| **Ridge ($L_2$) Cost** | $J = \text{MSE} + \frac{\lambda}{2}\sum_{j=1}^{d} w_j^2$ | $\lambda$: regularisation strength, $w_j$: feature weight ($b_0$ excluded) |
+| **Ridge Closed-Form** | $\hat{\mathbf{w}} = (\mathbf{X}^\top\mathbf{X} + \tilde{\lambda}\mathbf{I}_d)^{-1}\mathbf{X}^\top\mathbf{y}$ | $\tilde{\lambda} = m\lambda$, $\mathbf{I}_d$: $d \times d$ identity matrix |
+| **Lasso ($L_1$) Cost** | $J = \text{MSE} + \lambda \sum_{j=1}^{d} \|w_j\|$ | $\lambda$: sparsity penalty, $\|w_j\|$: absolute weight |
+| **Standardisation** | $x_{ij} \leftarrow \frac{x_{ij} - \mu_j}{\sigma_j}$ | $\mu_j$: feature mean, $\sigma_j$: feature standard deviation |
+| **Error Decomposition** | $\text{Error} = \text{Bias}^2 + \text{Variance} + \sigma^2$ | $\sigma^2$: irreducible data noise |
+
+---
+
+## 3. Logistic Regression & Evaluation (Ch 8 to 11)
+
+| Concept | Equation | Parameters |
+|---|---|---|
+| **Odds & Logit** | $\ln\left(\frac{p}{1 - p}\right) = \mathbf{w}^\top\mathbf{x} + b$ | $p = P(y=1\mid\mathbf{x})$, $\frac{p}{1-p}$: odds |
+| **Sigmoid** | $\sigma(z) = \frac{1}{1 + e^{-z}}$ | $z = \mathbf{w}^\top\mathbf{x} + b$: linear score |
+| **Binary Cross-Entropy** | $J = -\frac{1}{m}\sum[y\ln p + (1-y)\ln(1-p)]$ | $y \in \{0,1\}$, $p$: predicted probability |
+| **Accuracy** | $\frac{TP + TN}{TP + FP + FN + TN}$ | $TP, TN, FP, FN$: confusion matrix counts |
+| **Precision** | $\frac{TP}{TP + FP}$ | Fraction of predicted positives that are correct |
+| **Recall (Sensitivity / TPR)** | $\frac{TP}{TP + FN}$ | Fraction of actual positives caught |
+| **Specificity (TNR)** | $\frac{TN}{TN + FP}$ | Fraction of actual negatives correctly rejected |
+| **$F_\beta$-Score** | $(1+\beta^2)\frac{P \cdot R}{\beta^2 P + R}$ | $P$: Precision, $R$: Recall, $\beta$: Recall weight ($\beta=1$ is $F_1$) |
+
+---
+
+## 4. SVM, k-NN & Naive Bayes (Ch 12 to 15)
+
+| Concept | Equation | Parameters |
+|---|---|---|
+| **SVM Margin Width** | $\frac{2}{\|\mathbf{w}\|}$ | $\mathbf{w}$: hyperplane normal vector |
+| **SVM Soft-Margin Loss** | $\frac{1}{2}\|\mathbf{w}\|^2 + C\sum\max(0, 1 - y^{(i)}(\mathbf{w}^\top\mathbf{x}^{(i)} + b))$ | $C$: penalty for margin violations, $y \in \{-1,+1\}$ |
+| **RBF Kernel** | $K(\mathbf{x}, \mathbf{z}) = \exp(-\gamma\|\mathbf{x} - \mathbf{z}\|^2)$ | $\gamma$: locality/width control |
+| **Euclidean / Manhattan** | $\sqrt{\sum(x_i-z_i)^2}$ / $\sum\|x_i-z_i\|$ | $x_i, z_i$: coordinates of two points |
+| **Bayes' Theorem** | $P(y\mid\mathbf{x}) = \frac{P(\mathbf{x}\mid y)P(y)}{P(\mathbf{x})}$ | Prior $P(y)$, likelihood $P(\mathbf{x}\mid y)$, posterior $P(y\mid\mathbf{x})$ |
+| **Laplace Smoothing** | $P(x_j\mid y) = \frac{\text{count}(x_j, y) + \alpha}{\text{total}_y + \alpha V}$ | $\alpha$: smoothing constant (often `1`), $V$: vocabulary size |
+
+---
+
+## 5. Trees & Ensembles (Ch 16 to 19)
+
+| Concept | Equation | Parameters |
+|---|---|---|
+| **Gini Impurity** | $1 - \sum_{c=1}^{C} p_c^2$ | $p_c$: fraction of class $c$ in the node |
+| **Entropy** | $-\sum_{c=1}^{C} p_c \log_2(p_c)$ | $C$: number of classes |
+| **Information Gain** | $\text{Imp}(\text{Parent}) - \sum \frac{n_k}{n}\text{Imp}(\text{Child}_k)$ | $n_k$: samples in child $k$, $n$: parent samples |
+| **Cost-Complexity Pruning** | $\text{Total MSE}(T) + \alpha \|T\|$ | $\|T\|$: number of leaves, $\alpha$: pruning penalty |
+| **Random Forest Variance** | $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$ | $\rho$: tree correlation, $B$: number of trees |
+| **AdaBoost Vote Weight** | $\alpha = \frac{1}{2}\ln\left(\frac{1-\epsilon}{\epsilon}\right)$ | $\epsilon$: weighted error of the stump |
+| **Gradient Boosting Update** | $F_m(x) = F_{m-1}(x) + \eta h_m(x)$ | $\eta$: learning rate, $h_m$: tree fit to residuals |
